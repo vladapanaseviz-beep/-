@@ -4,7 +4,7 @@
 let db = null;
 try {
   if (typeof supabase !== 'undefined') {
-    const SUPABASE_URL = 'https://wwxlxitzczxtuvucvjprl.supabase.co';
+    const SUPABASE_URL = window.location.origin + '/sb';
     const SUPABASE_KEY = 'sb_publishable_RKfHCA4XjW-zTaZWe9pQOw_h4KtdXTt';
     db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
   }
