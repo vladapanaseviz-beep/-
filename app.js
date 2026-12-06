@@ -151,11 +151,6 @@ async function tryLogin() {
   fetchInitialData();
 }
 
-  if (!db) {
-    err.textContent = 'Нет подключения к базе';
-    return;
-  }
-
   err.textContent = 'Проверяем...';
 
   const { data, error } = await db.auth.signInWithPassword({
