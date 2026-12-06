@@ -337,7 +337,7 @@ function addAchievementPrompt() {
   localAchievements.push({ title, icon }); localStorage.setItem('app_achievements', JSON.stringify(localAchievements)); renderAchievements();
 }
 
-// СЧЕТЧИКИ
+// СЧЕТЧИКИ (ИСПРАВЛЕН ТОЧНЫЙ РАСЧЕТ)
 const startTogether = new Date('2025-12-05T04:45:00');
 const startFriends  = new Date('2025-10-28T11:05:00');
 function pad(n) { return String(n).padStart(2, '0'); }
@@ -371,13 +371,43 @@ function updateTimeModal() {
   const start = currentMode === 'together' ? startTogether : startFriends;
   const now = new Date(); let diff = now - start; if (diff < 0) diff = 0;
   const totalSec = Math.floor(diff / 1000); const days = Math.max(0, Math.floor(diff / 86400000) + 1);
+  
   document.getElementById('timeModalTitle').innerHTML = currentMode === 'friends' ? 'Наша <span class="accent">дружба</span>' : 'Наше <span class="accent">время</span>';
   document.getElementById('modal-day-num').textContent = days;
   document.getElementById('modal-day-lbl').textContent = (currentMode === 'together' ? 'день вместе' : 'день дружбы');
+  
   const target = 1000; const pct = Math.min(100, (days / target) * 100);
   document.getElementById('modal-progress-pct').textContent = pct.toFixed(1) + '%';
   setTimeout(() => { document.getElementById('modal-progress-fill').style.width = pct + '%'; }, 100);
+  const left = Math.max(0, target - days);
+  document.getElementById('modal-progress-hint').innerHTML = '— осталось <strong>' + left + '</strong> дней';
+  
+  const s = getSeasonsCount(start, now);
+  document.getElementById('season-winter').textContent = s.winter;
+  document.getElementById('season-spring').textContent = s.spring;
+  document.getElementById('season-summer').textContent = s.summer;
+  document.getElementById('season-autumn').textContent = s.autumn;
+  
+  const hours = Math.floor(totalSec / 3600);
+  const minutes = Math.floor(totalSec / 60);
+  document.getElementById('equiv-hours').textContent = fmtNum(hours);
+  document.getElementById('equiv-minutes').textContent = fmtNum(minutes);
+  document.getElementById('equiv-seconds').textContent = fmtNum(totalSec);
 }
+
+function getSeasonsCount(start, now) {
+  const sets = { winter: new Set(), spring: new Set(), summer: new Set(), autumn: new Set() };
+  let d = new Date(start.getFullYear(), start.getMonth(), 1); const end = new Date(now.getFullYear(), now.getMonth(), 1);
+  while (d <= end) {
+    const m = d.getMonth(); const y = d.getFullYear();
+    if (m === 11) sets.winter.add(y); else if (m <= 1) sets.winter.add(y - 1);
+    else if (m <= 4) sets.spring.add(y); else if (m <= 7) sets.summer.add(y); else sets.autumn.add(y);
+    d = new Date(y, m + 1, 1);
+  }
+  return { winter: sets.winter.size, spring: sets.spring.size, summer: sets.summer.size, autumn: sets.autumn.size };
+}
+function fmtNum(n) { return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
+
 setInterval(() => { if (document.getElementById('timeModal').classList.contains('open')) updateTimeModal(); }, 1000);
 
 const CARD_CURL_SVG = `<svg width="46" height="10" viewBox="0 0 46 10"><path d="M0,5 L34,5 C38,5 42,4 42,2 C42,0 38,0 37,2 C36,4 39,6 44,5" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
