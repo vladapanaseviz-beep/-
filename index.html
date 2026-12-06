@@ -5,9 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Наши зайчики</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
 
@@ -15,28 +14,14 @@
 <div id="trail"></div>
 <div id="confetti"></div>
 
+<!-- ЭКРАН ВХОДА -->
 <div id="login">
   <div class="login-card">
-    <div class="top-mark">
-      <svg class="left" width="32" height="14" viewBox="0 0 32 14"><path d="M30,7 L8,7 C3,7 0,9 0,11 C0,13 3,13 4,11 C5,9 3,7 1,8" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <svg class="right" width="32" height="14" viewBox="0 0 32 14"><path d="M30,7 L8,7 C3,7 0,9 0,11 C0,13 3,13 4,11 C5,9 3,7 1,8" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      Est. 2025
-    </div>
+    <div class="top-mark">EST. 2025</div>
     <div class="title">I <span class="accent">love</span> you</div>
-    <div class="ornament-line">
-      <svg width="180" height="20" viewBox="0 0 180 20">
-        <path d="M12,10 C6,10 2,8 2,5 C2,2 6,2 7,5 C8,8 5,11 0,10" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
-        <line x1="18" y1="10" x2="162" y2="10" stroke="currentColor" stroke-width="1" opacity="0.7"/>
-        <path d="M168,10 C174,10 178,8 178,5 C178,2 174,2 173,5 C172,8 175,11 180,10" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M90,6 C92,8 92,12 90,14 C88,12 88,8 90,6 Z" fill="currentColor" opacity="0.65"/>
-      </svg>
-    </div>
     <div class="subtitle"><span>Владик</span><span class="dot">·</span><span>Сашенька</span></div>
-    
-    <!-- НОВОЕ ПОЛЕ ДЛЯ EMAIL -->
-    <input type="email" id="email" placeholder="EMAIL" autocomplete="off" lang="en" inputmode="email" spellcheck="false" style="margin-bottom: 15px; font-size: 18px; letter-spacing: 2px;">
-    
-    <input type="password" id="password" placeholder="ПАРОЛЬ" autocomplete="off" lang="ru" inputmode="text" spellcheck="false">
+    <input type="email" id="email" placeholder="EMAIL" value="vladik6767oreo@gmail.com">
+    <input type="password" id="password" placeholder="ПАРОЛЬ" value="123456">
     <button onclick="tryLogin()">Войти</button>
     <div class="login-error" id="login-error"></div>
   </div>
@@ -46,225 +31,31 @@
 
 <header>
   <button class="icon-btn" onclick="toggleSidebar()">☰</button>
-  <div class="logo-small" onclick="secretBunny()">В <span class="heart">♥</span> С</div>
+  <div class="logo-small">В <span class="heart">♥</span> С</div>
   <button class="icon-btn" onclick="openSettings()">✦</button>
 </header>
 
 <aside id="sidebar">
   <div class="sidebar-title">Наши <span class="accent">зайчики</span></div>
   <div class="sidebar-sub">только для двоих</div>
-  <div class="nav-item" onclick="closeSidebar()"><span class="emoji">⌂</span> Главная <span class="arrow">→</span></div>
-  <div class="nav-item" onclick="openGallery()"><span class="emoji">◐</span> Галерея <span class="arrow">→</span></div>
-  <div class="nav-item" onclick="openNotes()"><span class="emoji">✉</span> Записочки <span class="arrow">→</span></div>
-  <div class="nav-item" onclick="openWishes()"><span class="emoji">◇</span> Желания <span class="arrow">→</span></div>
-  <div class="nav-item" onclick="openDates()"><span class="emoji">✧</span> Календарь дат <span class="arrow">→</span></div>
-  <div class="nav-item" onclick="openMoods()"><span class="emoji">◡</span> Настроение <span class="arrow">→</span></div>
-  <div class="nav-item" onclick="openGeneric('Подарки', 'Тайный список идей для подарков.')"><span class="emoji">❋</span> Подарки <span class="arrow">→</span></div>
-  <div class="nav-item" onclick="openGeneric('Наша песня', 'Тут будет ваш музыкальный плеер.')"><span class="emoji">♪</span> Наша песня <span class="arrow">→</span></div>
-  <div class="nav-item" onclick="openGeneric('Мини-чат', 'Тут вы сможете переписываться, как в мессенджере.')"><span class="emoji">✎</span> Мини-чат <span class="arrow">→</span></div>
-  <div class="nav-item" onclick="openGeneric('Наши числа', 'Тут будет красивая статистика вашей пары.')"><span class="emoji">∞</span> Наши числа <span class="arrow">→</span></div>
-  <div class="nav-item" onclick="openGeneric('Куда сходить', 'Тут приложение будет предлагать вам случайные места в городе.')"><span class="emoji">📍</span> Куда сходить <span class="arrow">→</span></div>
-  <div class="nav-item" onclick="openGeneric('Достижения', 'Тут будут ваши награды за время вместе.')"><span class="emoji">✦</span> Достижения <span class="arrow">→</span></div>
-  <div class="nav-item" onclick="openGeneric('Колесо', 'Тут будет колесо, которое поможет сделать выбор.')"><span class="emoji">◌</span> Колесо <span class="arrow">→</span></div>
-  <div class="nav-item" onclick="openTimeline()"><span class="emoji">⌛</span> Таймлайн <span class="arrow">→</span></div>
-  <div class="nav-item" onclick="openGeneric('Вопросы дня', 'Тут вы будете отвечать на интересные вопросы друг о друге.')"><span class="emoji">?</span> Вопросы дня <span class="arrow">→</span></div>
+  <div class="nav-item" onclick="closeSidebar()"><span class="emoji">⌂</span> Главная</div>
+  <div class="nav-item" onclick="openGallery()"><span class="emoji">◐</span> Галерея</div>
+  <div class="nav-item" onclick="openNotes()"><span class="emoji">✉</span> Записочки</div>
+  <div class="nav-item" onclick="openWishes()"><span class="emoji">◇</span> Желания</div>
+  <div class="nav-item" onclick="openDates()"><span class="emoji">✧</span> Календарь дат</div>
+  <div class="nav-item" onclick="openMoods()"><span class="emoji">◡</span> Настроение</div>
+  <div class="nav-item" onclick="openMusic()"><span class="emoji">♪</span> Наша песня</div>
+  <div class="nav-item" onclick="openWheel()"><span class="emoji">◌</span> Колесо</div>
+  <div class="nav-item" onclick="openAchievements()"><span class="emoji">✦</span> Достижения</div>
   <div class="nav-sep"></div>
-  <div class="nav-item" onclick="openSettings()"><span class="emoji">⚙</span> Настройки <span class="arrow">→</span></div>
+  <div class="nav-item" onclick="openSettings()"><span class="emoji">⚙</span> Настройки</div>
 </aside>
 
-<!-- ЭКРАН ГАЛЕРЕИ -->
-<div id="galleryModal" class="fullscreen-modal">
-  <div class="settings-header">
-    <div class="settings-title">Наша галерея</div>
-    <button class="time-modal-close" onclick="closeGallery()">✕</button>
-  </div>
-  <div class="gallery-actions" style="position: relative;">
-    <div class="file-upload-wrapper">
-      <div class="file-upload-button">+ Добавить фото</div>
-      <input type="file" id="galleryUpload" accept="image/*" multiple onchange="handleUpload(event)" class="file-upload-input">
-    </div>
-  </div>
-  <div id="galleryGrid" class="gallery-grid"></div>
-</div>
-
-<!-- ЭКРАН ЗАПИСОЧЕК -->
-<div id="notesModal" class="fullscreen-modal">
-  <div class="settings-header">
-    <div class="settings-title">Наши записочки</div>
-    <button class="time-modal-close" onclick="closeNotes()">✕</button>
-  </div>
-  <div class="note-composer">
-    <textarea id="noteText" placeholder="Напиши что-нибудь милое..."></textarea>
-    <button class="settings-sync-btn" onclick="sendNote()">Отправить в конверте</button>
-  </div>
-  <div id="notesGrid" class="notes-grid"></div>
-</div>
-
-<!-- ЭКРАН ЖЕЛАНИЙ -->
-<div id="wishesModal" class="fullscreen-modal">
-  <div class="settings-header">
-    <div class="settings-title">Наши желания</div>
-    <button class="time-modal-close" onclick="closeWishes()">✕</button>
-  </div>
-  <div class="wishes-header">
-    <div class="wishes-progress-wrap">
-      <div class="progress-info">
-        <span>Исполнено</span>
-        <span><strong id="wishes-progress-pct">0%</strong></span>
-      </div>
-      <div class="progress-bar">
-        <div class="progress-fill" id="wishes-progress-fill"></div>
-      </div>
-    </div>
-    <button class="settings-sync-btn" onclick="randomWish()" style="background: var(--rose);">Мне повезёт 🎲</button>
-  </div>
-  <div class="wish-composer">
-    <input type="text" id="wishText" placeholder="Чего бы нам хотелось?">
-    <button class="settings-sync-btn" onclick="addWish()">Добавить</button>
-  </div>
-  <div id="wishesList" class="wishes-list"></div>
-</div>
-
-<!-- ЭКРАН КАЛЕНДАРЯ ДАТ -->
-<div id="datesModal" class="fullscreen-modal">
-  <div class="settings-header">
-    <div class="settings-title">Наши даты</div>
-    <button class="time-modal-close" onclick="closeDates()">✕</button>
-  </div>
-  <div class="date-composer">
-    <input type="text" id="dateTitle" placeholder="Название (например, Годовщина)">
-    <div style="display: flex; gap: 10px; margin-bottom: 10px;">
-      <input type="date" id="dateValue" style="flex: 1; padding: 16px; border-radius: 16px; border: 1px solid rgba(26,21,18,0.1); background: var(--card); font-family: 'Cormorant Garamond', serif; font-size: 16px; outline: none;">
-      <select id="dateType" style="flex: 1; padding: 16px; border-radius: 16px; border: 1px solid rgba(26,21,18,0.1); background: var(--card); font-family: 'Cormorant Garamond', serif; font-size: 16px; outline: none;">
-        <option value="anniversary">Годовщина</option>
-        <option value="birthday">День рождения</option>
-        <option value="other">Другое</option>
-      </select>
-    </div>
-    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 15px;">
-      <input type="checkbox" id="dateYearly" style="width: 20px; height: 20px; accent-color: var(--rose);">
-      <label for="dateYearly" style="font-family: 'Cormorant Garamond', serif; font-size: 16px; color: var(--ink);">Повторять каждый год</label>
-    </div>
-    <button class="settings-sync-btn" onclick="addDate()">Сохранить дату</button>
-  </div>
-  <div id="datesList" class="dates-list"></div>
-</div>
-
-<!-- ЭКРАН НАСТРОЕНИЯ -->
-<div id="moodsModal" class="fullscreen-modal">
-  <div class="settings-header">
-    <div class="settings-title">Настроение дня</div>
-    <button class="time-modal-close" onclick="closeMoods()">✕</button>
-  </div>
-  <div class="moods-container">
-    <div class="mood-card">
-      <h3>Твоё настроение</h3>
-      <div class="mood-options">
-        <button class="mood-btn" onclick="setMood('v', '😊')">😊</button>
-        <button class="mood-btn" onclick="setMood('v', '🥰')">🥰</button>
-        <button class="mood-btn" onclick="setMood('v', '😴')">😴</button>
-        <button class="mood-btn" onclick="setMood('v', '😢')">😢</button>
-        <button class="mood-btn" onclick="setMood('v', '😡')">😡</button>
-      </div>
-    </div>
-    <div class="mood-card">
-      <h3>Настроение партнёра</h3>
-      <div id="partner-mood-display" class="partner-mood">
-        <span id="partner-mood-emoji">—</span>
-        <span id="partner-mood-text">Партнёр еще не выбрал</span>
-      </div>
-    </div>
-    <div class="mood-card">
-      <h3>История настроений</h3>
-      <div id="mood-history" class="mood-history"></div>
-    </div>
-  </div>
-</div>
-
-<!-- ЭКРАН ТАЙМЛАЙНА -->
-<div id="timelineModal" class="fullscreen-modal">
-  <div class="settings-header">
-    <div class="settings-title">Наши воспоминания</div>
-    <button class="time-modal-close" onclick="closeTimeline()">✕</button>
-  </div>
-  <div class="timeline-composer">
-    <input type="text" id="eventTitle" placeholder="Что произошло? (например, Первое свидание)">
-    <textarea id="eventDesc" placeholder="Добавь детали..."></textarea>
-    <input type="date" id="eventDate">
-    <button class="settings-sync-btn" onclick="addEvent()">Добавить в ленту</button>
-  </div>
-  <div id="timelineList" class="timeline-list"></div>
-</div>
-
-<!-- УНИВЕРСАЛЬНЫЙ ЭКРАН ДЛЯ ОСТАЛЬНЫХ РАЗДЕЛОВ -->
-<div id="genericModal" class="fullscreen-modal">
-  <div class="settings-header">
-    <div class="settings-title" id="genericTitle">Раздел</div>
-    <button class="time-modal-close" onclick="closeGeneric()">✕</button>
-  </div>
-  <div style="text-align: center; margin-top: 50px; padding: 0 20px;">
-    <p id="genericDesc" style="font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 22px; color: var(--ink-soft); line-height: 1.6;"></p>
-    <div style="font-size: 60px; margin-top: 40px; opacity: 0.5;">⏳</div>
-    <p style="font-family: 'Inter', sans-serif; font-size: 12px; letter-spacing: 3px; text-transform: uppercase; color: var(--ink-soft); margin-top: 20px;">Скоро здесь появится магия</p>
-  </div>
-</div>
-
-<!-- АНИМАЦИЯ ОТПРАВКИ КОНВЕРТА -->
-<div id="envelopeOverlay" class="envelope-overlay">
-  <div class="envelope">
-    <div class="envelope-flap"></div>
-    <div class="envelope-paper"></div>
-  </div>
-</div>
-
-<!-- ЭКРАН НАСТРОЕК -->
-<div id="settingsModal" class="fullscreen-modal">
-  <div class="settings-header">
-    <div class="settings-title">Настройки</div>
-    <button class="time-modal-close" onclick="closeSettings()">✕</button>
-  </div>
-  <div class="settings-block">
-    <div class="settings-block-title">Профиль</div>
-    <div class="profile-item">
-      <div class="profile-avatar" style="background: var(--blue-soft); color: var(--blue);">В</div>
-      <div class="profile-info"><div class="profile-name" id="name-vlad">Владик</div><div class="profile-role">он</div></div>
-      <button class="profile-edit-btn" onclick="editName('v')">Изменить</button>
-    </div>
-    <div class="profile-item">
-      <div class="profile-avatar" style="background: var(--rose-soft); color: var(--rose);">С</div>
-      <div class="profile-info"><div class="profile-name" id="name-sasha">Сашенька</div><div class="profile-role">она</div></div>
-      <button class="profile-edit-btn" onclick="editName('s')">Изменить</button>
-    </div>
-  </div>
-  
-  <!-- ОБНОВЛЕННЫЙ БЛОК БЕЗОПАСНОСТИ -->
-  <div class="settings-block">
-    <div class="settings-block-title">Безопасность</div>
-    <div class="profile-item">
-      <div class="profile-info"><div class="profile-name">Ваш аккаунт</div><div class="profile-role">защищено облаком</div></div>
-      <button class="profile-edit-btn" onclick="logout()" style="color: var(--rose); border-color: var(--rose-soft);">Выйти</button>
-    </div>
-  </div>
-  
-  <div class="settings-block">
-    <div class="settings-block-title">Синхронизация</div>
-    <div class="profile-item">
-      <div class="profile-info"><div class="profile-name" style="color: #22c55e;">Облако подключено</div><div class="profile-role">Данные общие</div></div>
-    </div>
-  </div>
-  <button class="settings-logout-btn" onclick="closeSettings()">Вернуться на главную</button>
-</div>
-
-<div class="edit-banner" id="editBanner">
-  <div class="edit-banner-text"><span class="em">Режим правки</span>· тащи пальцем</div>
-  <button class="edit-banner-btn" onclick="exitEditMode()">Готово</button>
-</div>
-
+<!-- ГЛАВНЫЙ ЭКРАН -->
 <main>
   <div class="hero">
     <div class="names-wrap">
       <div class="names"><span id="hero-name-v">Владик</span> <span class="amp">&</span> <span id="hero-name-s">Сашенька</span></div>
-      <svg class="name-line" viewBox="0 0 200 12" preserveAspectRatio="none"><path d="M4,6 L60,6 C68,6 74,5 76,3 C78,1 82,2 82,4 C82,7 78,9 74,8 M196,6 L140,6 C132,6 126,5 124,3 C122,1 118,2 118,4 C118,7 122,9 126,8" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
     </div>
     <div class="names-sub">наши зайчики</div>
 
@@ -305,45 +96,116 @@
 
   <div class="sections-head">
     <div class="sections-kicker">— Наши разделы —</div>
-    <div class="ornament-line" style="margin: 4px 0 0;">
-      <svg width="140" height="14" viewBox="0 0 140 14"><path d="M10,7 C5,7 2,6 2,4 C2,2 5,2 6,4 C7,6 4,8 0,7" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/><line x1="14" y1="7" x2="126" y2="7" stroke="currentColor" stroke-width="0.9" opacity="0.7"/><path d="M130,7 C135,7 138,6 138,4 C138,2 135,2 134,4 C133,6 136,8 140,7" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    </div>
   </div>
   <div class="sections" id="sections"></div>
 </main>
 
-<div id="cardMenu"><div class="card-menu-sheet" id="cardMenuSheet"></div></div>
+<!-- МОДАЛЬНЫЕ ОКНА -->
 
-<div id="timeModal" class="fullscreen-modal">
-  <div class="time-modal-header">
-    <div class="time-modal-title" id="timeModalTitle">Наше <span class="accent">время</span></div>
-    <button class="time-modal-close" onclick="closeTimeModal()">✕</button>
+<!-- НАСТРОЕНИЕ -->
+<div id="moodsModal" class="fullscreen-modal">
+  <div class="settings-header">
+    <div class="settings-title">Настроение дня</div>
+    <button class="time-modal-close" onclick="closeMoods()">✕</button>
   </div>
-  <div class="time-block rose"><span class="day-num" id="modal-day-num">0</span><div class="day-lbl" id="modal-day-lbl">день вместе</div></div>
-  <div class="time-block mixed">
-    <div class="time-block-title">К 1000 дням</div>
-    <div class="progress-info"><span>пройдено</span><span><strong id="modal-progress-pct">0%</strong></span></div>
-    <div class="progress-bar"><div class="progress-fill" id="modal-progress-fill"></div></div>
-    <div class="progress-hint" id="modal-progress-hint">— осталось <strong>0</strong> дней</div>
+  <div class="mood-current" id="mood-current">Ты еще не выбрал настроение</div>
+  <div class="mood-grid" id="mood-grid">
+    <div class="mood-item" onclick="setMood('😊')">😊<span>Радость</span></div>
+    <div class="mood-item" onclick="setMood('🥰')">🥰<span>Любовь</span></div>
+    <div class="mood-item" onclick="setMood('😴')">😴<span>Сон</span></div>
+    <div class="mood-item" onclick="setMood('😢')">😢<span>Грусть</span></div>
+    <div class="mood-item" onclick="setMood('😡')">😡<span>Злость</span></div>
   </div>
-  <div class="time-block rose">
-    <div class="time-block-title">До годовщины</div><span class="anniv-num" id="modal-anniv-num">0</span><div class="anniv-lbl" id="modal-anniv-lbl">дней до 5 декабря</div>
+  <button class="settings-sync-btn" onclick="addCustomMood()" style="margin-top: 20px;">+ Добавить свой</button>
+</div>
+
+<!-- МУЗЫКА -->
+<div id="musicModal" class="fullscreen-modal">
+  <div class="settings-header">
+    <div class="settings-title">Наша музыка</div>
+    <button class="time-modal-close" onclick="closeMusic()">✕</button>
   </div>
-  <div class="time-block mixed">
-    <div class="time-block-title">Сезоны вместе</div>
-    <div class="seasons-grid">
-      <div class="season-item"><span class="season-emoji">❄</span><div class="season-cnt" id="season-winter">0</div><div class="season-lbl">зим</div></div>
-      <div class="season-item"><span class="season-emoji">🌸</span><div class="season-cnt" id="season-spring">0</div><div class="season-lbl">вёсен</div></div>
-      <div class="season-item blue"><span class="season-emoji">☀</span><div class="season-cnt" id="season-summer">0</div><div class="season-lbl">лет</div></div>
-      <div class="season-item blue"><span class="season-emoji">🍂</span><div class="season-cnt" id="season-autumn">0</div><div class="season-lbl">осеней</div></div>
+  
+  <div class="music-player">
+    <div class="music-cover" id="music-cover">🎵</div>
+    <div class="music-info">
+      <div class="music-title" id="music-title">Название трека</div>
+      <div class="music-artist" id="music-artist">Исполнитель</div>
+    </div>
+    
+    <div class="music-progress-wrap">
+      <div class="music-progress-bar" onclick="seekMusic(event)">
+        <div class="music-progress-fill" id="music-progress"></div>
+      </div>
+      <div class="music-time">
+        <span id="music-current-time">0:00</span>
+        <span id="music-duration">0:00</span>
+      </div>
+    </div>
+
+    <div class="music-controls">
+      <button class="music-btn" onclick="prevTrack()">⏮</button>
+      <button class="music-btn play" id="play-btn" onclick="togglePlay()">▶</button>
+      <button class="music-btn" onclick="nextTrack()">⏭</button>
     </div>
   </div>
-  <div class="time-block mixed">
-    <div class="time-block-title">Это целых</div>
-    <div class="equiv-row"><span class="equiv-num" id="equiv-hours">0</span><span class="equiv-lbl">часов вместе</span></div>
-    <div class="equiv-row"><span class="equiv-num" id="equiv-minutes">0</span><span class="equiv-lbl">минут</span></div>
-    <div class="equiv-row"><span class="equiv-num" id="equiv-seconds">0</span><span class="equiv-lbl">секунд</span></div>
+
+  <button class="settings-sync-btn" onclick="addTrackPrompt()" style="margin-bottom: 20px;">+ Добавить трек</button>
+  
+  <div class="music-list" id="music-list"></div>
+  <audio id="audio-player" ontimeupdate="updateProgress()" onended="nextTrack()"></audio>
+</div>
+
+<!-- КОЛЕСО -->
+<div id="wheelModal" class="fullscreen-modal">
+  <div class="settings-header">
+    <div class="settings-title">Колесо решений</div>
+    <button class="time-modal-close" onclick="closeWheel()">✕</button>
   </div>
+  
+  <div class="wheel-container">
+    <canvas id="wheelCanvas" width="300" height="300"></canvas>
+    <div class="wheel-pointer">▼</div>
+  </div>
+  
+  <button class="settings-sync-btn" onclick="spinWheel()" id="spin-btn" style="margin-top: 30px;">Крутить!</button>
+  <button class="settings-sync-btn" onclick="editWheel()" style="margin-top: 10px; background: var(--blue);">Настроить сектора</button>
+  
+  <div id="wheel-result" class="wheel-result"></div>
+</div>
+
+<!-- ДОСТИЖЕНИЯ -->
+<div id="achieveModal" class="fullscreen-modal">
+  <div class="settings-header">
+    <div class="settings-title">Наши достижения</div>
+    <button class="time-modal-close" onclick="closeAchievements()">✕</button>
+  </div>
+  <button class="settings-sync-btn" onclick="addAchievementPrompt()" style="margin-bottom: 20px;">+ Свое достижение</button>
+  <div class="achievements-grid" id="achievements-grid"></div>
+</div>
+
+<!-- ОСТАЛЬНЫЕ МОДАЛКИ (Заглушки) -->
+<div id="genericModal" class="fullscreen-modal">
+  <div class="settings-header">
+    <div class="settings-title" id="genericTitle">Раздел</div>
+    <button class="time-modal-close" onclick="closeGeneric()">✕</button>
+  </div>
+  <div style="text-align: center; margin-top: 50px; font-family: 'Cormorant Garamond', serif; font-size: 24px;">
+    Скоро здесь появится магия ✨
+  </div>
+</div>
+
+<div id="settingsModal" class="fullscreen-modal">
+  <div class="settings-header">
+    <div class="settings-title">Настройки</div>
+    <button class="time-modal-close" onclick="closeSettings()">✕</button>
+  </div>
+  <div class="settings-block">
+    <div class="settings-block-title">Профиль</div>
+    <div class="profile-item"><div class="profile-name">Владик</div></div>
+    <div class="profile-item"><div class="profile-name">Сашенька</div></div>
+  </div>
+  <button class="settings-logout-btn" onclick="closeSettings()">Вернуться на главную</button>
 </div>
 
 <script src="app.js"></script>
