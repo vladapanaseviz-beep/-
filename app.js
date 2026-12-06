@@ -151,22 +151,6 @@ async function tryLogin() {
   fetchInitialData();
 }
 
-  err.textContent = 'Проверяем...';
-
-  const { data, error } = await db.auth.signInWithPassword({
-    email: email,
-    password: password,
-  });
-
-  if (error) {
-    err.innerHTML = `Ошибка:<br><span style="font-size:12px; color: red;">${error.message}</span>`;
-  } else {
-    document.getElementById('login').classList.add('hidden');
-    err.textContent = '';
-    setTimeout(() => { document.getElementById('login').style.display = 'none'; }, 700);
-    fetchInitialData();
-  }
-}
 
 document.getElementById('password').addEventListener('keypress', e => { if (e.key === 'Enter') tryLogin(); });
 
