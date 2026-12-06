@@ -26,7 +26,6 @@ const STORAGE_HIDDEN = 'sections_hidden_v1';
 const STORAGE_TITLES = 'sections_titles_v1';
 const STORAGE_COLORS = 'sections_colors_v1';
 const STORAGE_NAMES = 'couple_names_v1';
-const STORAGE_PASSWORD = 'couple_password_v1';
 const STORAGE_LOCAL_WISHES = 'local_wishes_v1';
 const STORAGE_LOCAL_NOTES = 'local_notes_v1';
 const STORAGE_LOCAL_DATES = 'local_dates_v1';
@@ -38,7 +37,6 @@ let hidden = [];
 let customTitles = {};
 let customColors = {};
 let names = { v: 'Владик', s: 'Сашенька' };
-let currentPassword = 'зайчики';
 
 let localWishes = [];
 let localNotes = [];
@@ -49,7 +47,7 @@ let localTracks = JSON.parse(localStorage.getItem('app_tracks') || '[]');
 let localAchievements = JSON.parse(localStorage.getItem('app_achievements') || '[]');
 let wheelOptions = JSON.parse(localStorage.getItem('app_wheel') || '["Гулять", "Кино", "Дома", "Кафе"]');
 
-// ===== БАЗА ДАННЫХ ДЛЯ ФОТО =====
+// БАЗА ДЛЯ ФОТО
 let idb = null;
 let dbPhotos = []; 
 
@@ -89,7 +87,7 @@ function deletePhoto(id) {
   }
 }
 
-// ===== ЗАГРУЗКА ЛОКАЛЬНЫХ НАСТРОЕК =====
+// ЗАГРУЗКА НАСТРОЕК
 function loadState() {
   try {
     const o = JSON.parse(localStorage.getItem(STORAGE_ORDER) || 'null');
@@ -100,8 +98,6 @@ function loadState() {
   try { customTitles = JSON.parse(localStorage.getItem(STORAGE_TITLES) || '{}'); } catch(e) { customTitles = {}; }
   try { customColors = JSON.parse(localStorage.getItem(STORAGE_COLORS) || '{}'); } catch(e) { customColors = {}; }
   try { names = JSON.parse(localStorage.getItem(STORAGE_NAMES) || '{"v":"Владик","s":"Сашенька"}'); } catch(e) { names = {v: 'Владик', s: 'Сашенька'}; }
-  const savedPass = localStorage.getItem(STORAGE_PASSWORD);
-  if (savedPass) currentPassword = savedPass;
   
   try { localWishes = JSON.parse(localStorage.getItem(STORAGE_LOCAL_WISHES) || '[]'); } catch(e) { localWishes = []; }
   try { localNotes = JSON.parse(localStorage.getItem(STORAGE_LOCAL_NOTES) || '[]'); } catch(e) { localNotes = []; }
@@ -133,12 +129,8 @@ function renderNames() {
 function openSettings() { closeSidebar(); document.getElementById('settingsModal').classList.add('open'); renderNames(); }
 function closeSettings() { document.getElementById('settingsModal').classList.remove('open'); }
 
-// ===== ВХОД (ВРЕМЕННО ОТКЛЮЧЕН) =====
-function tryLogin() {
-  document.getElementById('login').style.display = 'none';
-  if (db) fetchInitialData(); 
-}
-setTimeout(() => { document.getElementById('login').style.display = 'none'; if (db) fetchInitialData(); }, 100);
+function tryLogin() { document.getElementById('login').style.display = 'none'; }
+setTimeout(() => { document.getElementById('login').style.display = 'none'; }, 100);
 
 function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); document.getElementById('overlay').classList.toggle('show'); }
 function closeSidebar() { document.getElementById('sidebar').classList.remove('open'); document.getElementById('overlay').classList.remove('show'); }
@@ -146,10 +138,9 @@ function closeSidebar() { document.getElementById('sidebar').classList.remove('o
 function openGeneric(title, desc) { closeSidebar(); document.getElementById('genericTitle').textContent = title; document.getElementById('genericDesc').textContent = desc; document.getElementById('genericModal').classList.add('open'); }
 function closeGeneric() { document.getElementById('genericModal').classList.remove('open'); }
 
-// ===== ГАЛЕРЕЯ =====
+// ГАЛЕРЕЯ
 function openGallery() { closeSidebar(); document.getElementById('galleryModal').classList.add('open'); }
 function closeGallery() { document.getElementById('galleryModal').classList.remove('open'); }
-
 function renderGallery() {
   const grid = document.getElementById('galleryGrid');
   grid.innerHTML = '';
@@ -162,11 +153,10 @@ function renderGallery() {
   });
 }
 
-// ===== ЗАПИСОЧКИ =====
+// ЗАПИСОЧКИ
 function openNotes() { closeSidebar(); document.getElementById('notesModal').classList.add('open'); renderNotes(localNotes); }
 function closeNotes() { document.getElementById('notesModal').classList.remove('open'); }
-
-async function sendNote() {
+function sendNote() {
   const text = document.getElementById('noteText').value.trim();
   if (!text) return;
   document.getElementById('envelopeOverlay').classList.add('show');
@@ -179,7 +169,6 @@ async function sendNote() {
     renderNotes(localNotes);
   }, 2000);
 }
-
 function renderNotes(notes) {
   const grid = document.getElementById('notesGrid');
   grid.innerHTML = '';
@@ -192,10 +181,9 @@ function renderNotes(notes) {
   });
 }
 
-// ===== ЖЕЛАНИЯ =====
+// ЖЕЛАНИЯ
 function openWishes() { closeSidebar(); document.getElementById('wishesModal').classList.add('open'); renderWishes(localWishes); }
 function closeWishes() { document.getElementById('wishesModal').classList.remove('open'); }
-
 function addWish() {
   const text = document.getElementById('wishText').value.trim();
   if (!text) return;
@@ -204,7 +192,6 @@ function addWish() {
   document.getElementById('wishText').value = '';
   renderWishes(localWishes);
 }
-
 function renderWishes(wishes) {
   const list = document.getElementById('wishesList');
   list.innerHTML = '';
@@ -220,16 +207,14 @@ function renderWishes(wishes) {
     list.appendChild(div);
   });
 }
-
 function toggleWish(id) {
   const wish = localWishes.find(w => w.id === id);
   if (wish) { wish.is_done = !wish.is_done; saveLocalWishes(); renderWishes(localWishes); }
 }
 
-// ===== ДАТЫ =====
+// ДАТЫ
 function openDates() { closeSidebar(); document.getElementById('datesModal').classList.add('open'); renderDates(localDates); }
 function closeDates() { document.getElementById('datesModal').classList.remove('open'); }
-
 function addDate() {
   const title = document.getElementById('dateTitle').value.trim();
   const dateVal = document.getElementById('dateValue').value;
@@ -238,16 +223,14 @@ function addDate() {
   saveLocalDates();
   renderDates(localDates);
 }
-
 function renderDates(dates) {
   const list = document.getElementById('datesList');
   list.innerHTML = dates.length ? dates.map(d => `<div class="date-item"><div class="date-item-title">${d.title}</div></div>`).join('') : '<div class="gallery-empty">Нет дат.</div>';
 }
 
-// ===== ТАЙМЛАЙН =====
+// ТАЙМЛАЙН
 function openTimeline() { closeSidebar(); document.getElementById('timelineModal').classList.add('open'); renderTimeline(localTimeline); }
 function closeTimeline() { document.getElementById('timelineModal').classList.remove('open'); }
-
 function addEvent() {
   const title = document.getElementById('eventTitle').value.trim();
   const date = document.getElementById('eventDate').value;
@@ -256,13 +239,12 @@ function addEvent() {
   saveLocalTimeline();
   renderTimeline(localTimeline);
 }
-
 function renderTimeline(events) {
   const list = document.getElementById('timelineList');
   list.innerHTML = events.length ? events.map(e => `<div class="timeline-event"><div class="timeline-title">${e.title}</div></div>`).join('') : '<div class="gallery-empty">Пусто.</div>';
 }
 
-// ===== НОВЫЕ ФИШКИ =====
+// НОВЫЕ ФИШКИ
 function openMoods() { closeSidebar(); document.getElementById('moodsModal').classList.add('open'); renderMoods(); }
 function closeMoods() { document.getElementById('moodsModal').classList.remove('open'); }
 function renderMoods() {
@@ -273,7 +255,7 @@ function renderMoods() {
 }
 function setMood(emoji) { document.getElementById('mood-current').innerHTML = `Ты выбрал: <span style="font-size:30px;">${emoji}</span>`; }
 function addCustomMood() {
-  const emoji = prompt('Смайлик (например 🦄):'); const text = prompt('Название (например Мечтаю):');
+  const emoji = prompt('Смайлик:'); const text = prompt('Название:');
   if (emoji && text) { localMoods.push({ emoji, text }); localStorage.setItem('app_moods', JSON.stringify(localMoods)); renderMoods(); }
 }
 
@@ -351,16 +333,13 @@ function renderAchievements() {
 }
 function addAchievementPrompt() {
   const title = prompt('Название достижения:'); if (!title) return;
-  const icon = prompt('Иконка (например 💋):') || '⭐';
+  const icon = prompt('Иконка:') || '⭐';
   localAchievements.push({ title, icon }); localStorage.setItem('app_achievements', JSON.stringify(localAchievements)); renderAchievements();
 }
 
-// ===== КАРТОЧКИ И СЧЕТЧИКИ =====
-function secretBunny() { burstConfetti(20); }
-
+// СЧЕТЧИКИ
 const startTogether = new Date('2025-12-05T04:45:00');
 const startFriends  = new Date('2025-10-28T11:05:00');
-
 function pad(n) { return String(n).padStart(2, '0'); }
 function diffParts(start, end = new Date()) {
   if (end < start) return { y: 0, m: 0, d: 0, hh: 0, mm: 0, ss: 0 };
@@ -371,7 +350,6 @@ function diffParts(start, end = new Date()) {
   if (m < 0) { m += 12; y--; }
   return { y, m, d, hh, mm, ss };
 }
-
 function updateCounter(selector, startDate) {
   const box = document.querySelector(selector);
   if (!box) return;
@@ -389,7 +367,6 @@ tick(); setInterval(tick, 1000);
 let currentMode = 'together';
 function openTimeModal(mode) { currentMode = mode; document.getElementById('timeModal').classList.add('open'); updateTimeModal(); }
 function closeTimeModal() { document.getElementById('timeModal').classList.remove('open'); }
-
 function updateTimeModal() {
   const start = currentMode === 'together' ? startTogether : startFriends;
   const now = new Date(); let diff = now - start; if (diff < 0) diff = 0;
@@ -462,9 +439,15 @@ function renderSections() {
     const card = document.createElement('div');
     card.className = 'section-card ' + colorClass;
     card.dataset.id = id;
+    
+    const slides = document.createElement('div'); slides.className = 'card-slides';
+    const slide = document.createElement('div'); slide.className = 'card-slide empty'; slides.appendChild(slide);
+    card.appendChild(slides);
+
     const top = document.createElement('div'); top.className = 'card-top';
     top.innerHTML = `<div><div class="card-name">${title}</div><div class="card-curl">${CARD_CURL_SVG}</div></div><div class="card-arrow-top">→</div>`;
     card.appendChild(top);
+    
     if (editing) {
       const dotsBtn = document.createElement('button'); dotsBtn.className = 'edit-dots-btn'; dotsBtn.innerHTML = '⋮';
       dotsBtn.onclick = (e) => { e.stopPropagation(); openCardMenu(id); }; card.appendChild(dotsBtn);
@@ -535,13 +518,8 @@ function burstConfetti(count) {
     p.style.left = x + 'px'; p.style.top = y + 'px'; const rot = (Math.random() - 0.5) * 60;
     p.style.setProperty('--rot', rot + 'deg'); p.innerHTML = PAW_SVG; wrap.appendChild(p); setTimeout(() => p.remove(), 1300);
   }
-  function handleMove(x, y) {
-    const now = Date.now(); if (now - lastTime < 70) return;
-    const dx = x - lastX; const dy = y - lastY;
-    if (Math.sqrt(dx*dx + dy*dy) > 40) { spawnPaw(x, y); lastX = x; lastY = y; lastTime = now; }
-  }
   document.addEventListener('touchstart', (e) => { const t = e.touches[0]; spawnPaw(t.clientX, t.clientY); }, { passive: true });
-  document.addEventListener('touchmove', (e) => { const t = e.touches[0]; handleMove(t.clientX, t.clientY); }, { passive: true });
+  document.addEventListener('touchmove', (e) => { const t = e.touches[0]; spawnPaw(t.clientX, t.clientY); }, { passive: true });
 })();
 
 // ИНИЦИАЛИЗАЦИЯ
