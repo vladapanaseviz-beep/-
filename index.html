@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Наши зайчики</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -15,27 +15,12 @@
 <div id="trail"></div>
 <div id="confetti"></div>
 
-<div id="login">
+<div id="login" style="display: none;">
   <div class="login-card">
-    <div class="top-mark">
-      <svg class="left" width="32" height="14" viewBox="0 0 32 14"><path d="M30,7 L8,7 C3,7 0,9 0,11 C0,13 3,13 4,11 C5,9 3,7 1,8" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <svg class="right" width="32" height="14" viewBox="0 0 32 14"><path d="M30,7 L8,7 C3,7 0,9 0,11 C0,13 3,13 4,11 C5,9 3,7 1,8" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      Est. 2025
-    </div>
     <div class="title">I <span class="accent">love</span> you</div>
-    <div class="ornament-line">
-      <svg width="180" height="20" viewBox="0 0 180 20">
-        <path d="M12,10 C6,10 2,8 2,5 C2,2 6,2 7,5 C8,8 5,11 0,10" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
-        <line x1="18" y1="10" x2="162" y2="10" stroke="currentColor" stroke-width="1" opacity="0.7"/>
-        <path d="M168,10 C174,10 178,8 178,5 C178,2 174,2 173,5 C172,8 175,11 180,10" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M90,6 C92,8 92,12 90,14 C88,12 88,8 90,6 Z" fill="currentColor" opacity="0.65"/>
-      </svg>
-    </div>
     <div class="subtitle"><span>Владик</span><span class="dot">·</span><span>Сашенька</span></div>
-    <input type="email" id="email" placeholder="EMAIL" autocomplete="off" lang="en" inputmode="email" spellcheck="false" style="margin-bottom: 15px; font-size: 18px; letter-spacing: 2px;" value="vladik6767oreo@gmail.com">
-    <input type="password" id="password" placeholder="ПАРОЛЬ" autocomplete="off" lang="ru" inputmode="text" spellcheck="false" value="123456">
+    <input type="password" id="password" placeholder="ПАРОЛЬ" value="зайчики">
     <button onclick="tryLogin()">Войти</button>
-    <div class="login-error" id="login-error"></div>
   </div>
 </div>
 
@@ -50,18 +35,18 @@
 <aside id="sidebar">
   <div class="sidebar-title">Наши <span class="accent">зайчики</span></div>
   <div class="sidebar-sub">только для двоих</div>
-  <div class="nav-item" onclick="closeSidebar()"><span class="emoji">⌂</span> Главная <span class="arrow">→</span></div>
-  <div class="nav-item" onclick="openGallery()"><span class="emoji">◐</span> Галерея <span class="arrow">→</span></div>
-  <div class="nav-item" onclick="openNotes()"><span class="emoji">✉</span> Записочки <span class="arrow">→</span></div>
-  <div class="nav-item" onclick="openWishes()"><span class="emoji">◇</span> Желания <span class="arrow">→</span></div>
-  <div class="nav-item" onclick="openDates()"><span class="emoji">✧</span> Календарь дат <span class="arrow">→</span></div>
-  <div class="nav-item" onclick="openMoods()"><span class="emoji">◡</span> Настроение <span class="arrow">→</span></div>
-  <div class="nav-item" onclick="openMusic()"><span class="emoji">♪</span> Наша песня <span class="arrow">→</span></div>
-  <div class="nav-item" onclick="openWheel()"><span class="emoji">◌</span> Колесо <span class="arrow">→</span></div>
-  <div class="nav-item" onclick="openAchievements()"><span class="emoji">✦</span> Достижения <span class="arrow">→</span></div>
-  <div class="nav-item" onclick="openTimeline()"><span class="emoji">⌛</span> Таймлайн <span class="arrow">→</span></div>
+  <div class="nav-item" onclick="closeSidebar()"><span class="emoji">⌂</span> Главная</div>
+  <div class="nav-item" onclick="openGallery()"><span class="emoji">◐</span> Галерея</div>
+  <div class="nav-item" onclick="openNotes()"><span class="emoji">✉</span> Записочки</div>
+  <div class="nav-item" onclick="openWishes()"><span class="emoji">◇</span> Желания</div>
+  <div class="nav-item" onclick="openDates()"><span class="emoji">✧</span> Календарь дат</div>
+  <div class="nav-item" onclick="openMoods()"><span class="emoji">◡</span> Настроение</div>
+  <div class="nav-item" onclick="openMusic()"><span class="emoji">♪</span> Наша песня</div>
+  <div class="nav-item" onclick="openWheel()"><span class="emoji">◌</span> Колесо</div>
+  <div class="nav-item" onclick="openAchievements()"><span class="emoji">✦</span> Достижения</div>
+  <div class="nav-item" onclick="openTimeline()"><span class="emoji">⌛</span> Таймлайн</div>
   <div class="nav-sep"></div>
-  <div class="nav-item" onclick="openSettings()"><span class="emoji">⚙</span> Настройки <span class="arrow">→</span></div>
+  <div class="nav-item" onclick="openSettings()"><span class="emoji">⚙</span> Настройки</div>
 </aside>
 
 <!-- ЭКРАН ГАЛЕРЕИ -->
@@ -101,7 +86,7 @@
   <div id="datesList" class="dates-list"></div>
 </div>
 
-<!-- ЭКРАН НАСТРОЕНИЯ (Обновленный) -->
+<!-- ЭКРАН НАСТРОЕНИЯ (Обновлен) -->
 <div id="moodsModal" class="fullscreen-modal">
   <div class="settings-header"><div class="settings-title">Настроение дня</div><button class="time-modal-close" onclick="closeMoods()">✕</button></div>
   <div class="mood-current" id="mood-current">Ты еще не выбрал настроение</div>
@@ -109,14 +94,7 @@
   <button class="settings-sync-btn" onclick="addCustomMood()" style="margin-top: 20px;">+ Добавить свой</button>
 </div>
 
-<!-- ЭКРАН ТАЙМЛАЙНА -->
-<div id="timelineModal" class="fullscreen-modal">
-  <div class="settings-header"><div class="settings-title">Наши воспоминания</div><button class="time-modal-close" onclick="closeTimeline()">✕</button></div>
-  <div class="timeline-composer"><input type="text" id="eventTitle" placeholder="Что произошло?"><textarea id="eventDesc" placeholder="Добавь детали..."></textarea><input type="date" id="eventDate"><button class="settings-sync-btn" onclick="addEvent()">Добавить в ленту</button></div>
-  <div id="timelineList" class="timeline-list"></div>
-</div>
-
-<!-- НОВЫЕ: МУЗЫКА -->
+<!-- НОВЫЙ ЭКРАН МУЗЫКИ -->
 <div id="musicModal" class="fullscreen-modal">
   <div class="settings-header"><div class="settings-title">Наша музыка</div><button class="time-modal-close" onclick="closeMusic()">✕</button></div>
   <div class="music-player">
@@ -130,7 +108,7 @@
   <audio id="audio-player" ontimeupdate="updateProgress()" onended="nextTrack()"></audio>
 </div>
 
-<!-- НОВЫЕ: КОЛЕСО -->
+<!-- НОВЫЙ ЭКРАН КОЛЕСА -->
 <div id="wheelModal" class="fullscreen-modal">
   <div class="settings-header"><div class="settings-title">Колесо решений</div><button class="time-modal-close" onclick="closeWheel()">✕</button></div>
   <div class="wheel-container"><canvas id="wheelCanvas" width="300" height="300"></canvas><div class="wheel-pointer">▼</div></div>
@@ -139,17 +117,24 @@
   <div id="wheel-result" class="wheel-result"></div>
 </div>
 
-<!-- НОВЫЕ: ДОСТИЖЕНИЯ -->
+<!-- НОВЫЙ ЭКРАН ДОСТИЖЕНИЙ -->
 <div id="achieveModal" class="fullscreen-modal">
   <div class="settings-header"><div class="settings-title">Наши достижения</div><button class="time-modal-close" onclick="closeAchievements()">✕</button></div>
   <button class="settings-sync-btn" onclick="addAchievementPrompt()" style="margin-bottom: 20px;">+ Свое достижение</button>
   <div class="achievements-grid" id="achievements-grid"></div>
 </div>
 
+<!-- ЭКРАН ТАЙМЛАЙНА -->
+<div id="timelineModal" class="fullscreen-modal">
+  <div class="settings-header"><div class="settings-title">Наши воспоминания</div><button class="time-modal-close" onclick="closeTimeline()">✕</button></div>
+  <div class="timeline-composer"><input type="text" id="eventTitle" placeholder="Что произошло?"><textarea id="eventDesc" placeholder="Добавь детали..."></textarea><input type="date" id="eventDate"><button class="settings-sync-btn" onclick="addEvent()">Добавить в ленту</button></div>
+  <div id="timelineList" class="timeline-list"></div>
+</div>
+
 <!-- УНИВЕРСАЛЬНЫЙ ЭКРАН -->
 <div id="genericModal" class="fullscreen-modal">
   <div class="settings-header"><div class="settings-title" id="genericTitle">Раздел</div><button class="time-modal-close" onclick="closeGeneric()">✕</button></div>
-  <div style="text-align: center; margin-top: 50px;"><p id="genericDesc" style="font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 22px; color: var(--ink-soft);"></p><div style="font-size: 60px; margin-top: 40px; opacity: 0.5;">⏳</div></div>
+  <div style="text-align: center; margin-top: 50px; padding: 0 20px;"><p id="genericDesc" style="font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 22px; color: var(--ink-soft); line-height: 1.6;"></p><div style="font-size: 60px; margin-top: 40px; opacity: 0.5;">⏳</div></div>
 </div>
 
 <!-- АНИМАЦИЯ КОНВЕРТА -->
@@ -159,6 +144,7 @@
 <div id="settingsModal" class="fullscreen-modal">
   <div class="settings-header"><div class="settings-title">Настройки</div><button class="time-modal-close" onclick="closeSettings()">✕</button></div>
   <div class="settings-block"><div class="settings-block-title">Профиль</div><div class="profile-item"><div class="profile-avatar" style="background: var(--blue-soft); color: var(--blue);">В</div><div class="profile-info"><div class="profile-name" id="name-vlad">Владик</div><div class="profile-role">он</div></div></div><div class="profile-item"><div class="profile-avatar" style="background: var(--rose-soft); color: var(--rose);">С</div><div class="profile-info"><div class="profile-name" id="name-sasha">Сашенька</div><div class="profile-role">она</div></div></div></div>
+  <div class="settings-block"><div class="settings-block-title">Синхронизация</div><div class="profile-item"><div class="profile-info"><div class="profile-name" style="color: #22c55e;">Облако подключено</div><div class="profile-role">Данные общие</div></div></div></div>
   <button class="settings-logout-btn" onclick="closeSettings()">Вернуться на главную</button>
 </div>
 
@@ -200,8 +186,7 @@
 <div id="timeModal" class="fullscreen-modal">
   <div class="time-modal-header"><div class="time-modal-title" id="timeModalTitle">Наше <span class="accent">время</span></div><button class="time-modal-close" onclick="closeTimeModal()">✕</button></div>
   <div class="time-block rose"><span class="day-num" id="modal-day-num">0</span><div class="day-lbl" id="modal-day-lbl">день вместе</div></div>
-  <div class="time-block mixed"><div class="time-block-title">К 1000 дням</div><div class="progress-info"><span>пройдено</span><span><strong id="modal-progress-pct">0%</strong></span></div><div class="progress-bar"><div class="progress-fill" id="modal-progress-fill"></div></div><div class="progress-hint" id="modal-progress-hint">— осталось <strong>0</strong> дней</div></div>
-  <div class="time-block rose"><div class="time-block-title">До годовщины</div><span class="anniv-num" id="modal-anniv-num">0</span><div class="anniv-lbl" id="modal-anniv-lbl">дней до 5 декабря</div></div>
+  <div class="time-block mixed"><div class="time-block-title">К 1000 дням</div><div class="progress-info"><span>пройдено</span><span><strong id="modal-progress-pct">0%</strong></span></div><div class="progress-bar"><div class="progress-fill" id="modal-progress-fill"></div></div></div>
   <div class="time-block mixed"><div class="time-block-title">Сезоны вместе</div><div class="seasons-grid"><div class="season-item"><span class="season-emoji">❄</span><div class="season-cnt" id="season-winter">0</div><div class="season-lbl">зим</div></div><div class="season-item"><span class="season-emoji">🌸</span><div class="season-cnt" id="season-spring">0</div><div class="season-lbl">вёсен</div></div><div class="season-item blue"><span class="season-emoji">☀</span><div class="season-cnt" id="season-summer">0</div><div class="season-lbl">лет</div></div><div class="season-item blue"><span class="season-emoji">🍂</span><div class="season-cnt" id="season-autumn">0</div><div class="season-lbl">осеней</div></div></div></div>
   <div class="time-block mixed"><div class="time-block-title">Это целых</div><div class="equiv-row"><span class="equiv-num" id="equiv-hours">0</span><span class="equiv-lbl">часов вместе</span></div><div class="equiv-row"><span class="equiv-num" id="equiv-minutes">0</span><span class="equiv-lbl">минут</span></div><div class="equiv-row"><span class="equiv-num" id="equiv-seconds">0</span><span class="equiv-lbl">секунд</span></div></div>
 </div>
