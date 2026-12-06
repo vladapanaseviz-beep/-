@@ -145,14 +145,11 @@ function closeSettings() { document.getElementById('settingsModal').classList.re
 
 // ===== АВТОРИЗАЦИЯ =====
 async function tryLogin() {
-  const email = document.getElementById('email').value.trim();
-  const password = document.getElementById('password').value;
-  const err = document.getElementById('login-error');
-
-  if (!email || !password) {
-    err.textContent = 'Введите email и пароль';
-    return;
-  }
+  // Временно пускаем всех без пароля
+  document.getElementById('login').classList.add('hidden');
+  setTimeout(() => { document.getElementById('login').style.display = 'none'; }, 700);
+  fetchInitialData();
+}
 
   if (!db) {
     err.textContent = 'Нет подключения к базе';
