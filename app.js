@@ -301,21 +301,15 @@ function renderSections() {
   ];
   
   document.getElementById('sections').innerHTML = secs.map((s, idx) => {
-    // Возвращаем цветовые классы
     let colorClass = 'color-mixed';
     if (idx % 3 === 0) colorClass = 'color-rose';
     else if (idx % 3 === 1) colorClass = 'color-blue';
 
     return `
     <div class="section-card ${colorClass}" onclick="${s.action}">
-      <div class="card-slides">
-        <div class="card-slide empty"></div>
-      </div>
+      <div class="card-slides"><div class="card-slide empty"></div></div>
       <div class="card-top">
-        <div>
-          <div class="card-name">${s.title}</div>
-          <div class="card-curl">${CARD_CURL_SVG}</div>
-        </div>
+        <div><div class="card-name">${s.title}</div><div class="card-curl">${CARD_CURL_SVG}</div></div>
         <div class="card-arrow-top">→</div>
       </div>
     </div>
@@ -341,7 +335,7 @@ function openMusic() { closeSidebar(); document.getElementById('musicModal').cla
 function closeMusic() { closeSidebar(); document.getElementById('musicModal').classList.remove('open'); document.getElementById('audio-player').pause(); }
 function renderTracks() {
   const list = document.getElementById('music-list');
-  if (localTracks.length === 0) { list.innerHTML = '<div style="text-align:center; color:gray;">Нет треков</div>'; return; }
+  if (localTracks.length === 0) { list.innerHTML = '<div style="text-align:center; color:gray; padding:20px;">Нет треков</div>'; return; }
   list.innerHTML = localTracks.map((t, i) => `<div class="music-track" onclick="playTrack(${i})"><div>${t.title}</div><div style="color:gray; font-size:12px;">${t.artist}</div></div>`).join('');
 }
 function addTrackPrompt() {
