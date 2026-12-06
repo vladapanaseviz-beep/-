@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
 
@@ -14,10 +15,8 @@
 <div id="trail"></div>
 <div id="confetti"></div>
 
-<!-- ЭКРАН ВХОДА -->
 <div id="login">
   <div class="login-card">
-    <div class="top-mark">EST. 2025</div>
     <div class="title">I <span class="accent">love</span> you</div>
     <div class="subtitle"><span>Владик</span><span class="dot">·</span><span>Сашенька</span></div>
     <input type="email" id="email" placeholder="EMAIL" value="vladik6767oreo@gmail.com">
@@ -31,7 +30,7 @@
 
 <header>
   <button class="icon-btn" onclick="toggleSidebar()">☰</button>
-  <div class="logo-small">В <span class="heart">♥</span> С</div>
+  <div class="logo-small" onclick="secretBunny()">В <span class="heart">♥</span> С</div>
   <button class="icon-btn" onclick="openSettings()">✦</button>
 </header>
 
@@ -47,11 +46,11 @@
   <div class="nav-item" onclick="openMusic()"><span class="emoji">♪</span> Наша песня</div>
   <div class="nav-item" onclick="openWheel()"><span class="emoji">◌</span> Колесо</div>
   <div class="nav-item" onclick="openAchievements()"><span class="emoji">✦</span> Достижения</div>
+  <div class="nav-item" onclick="openTimeline()"><span class="emoji">⌛</span> Таймлайн</div>
   <div class="nav-sep"></div>
   <div class="nav-item" onclick="openSettings()"><span class="emoji">⚙</span> Настройки</div>
 </aside>
 
-<!-- ГЛАВНЫЙ ЭКРАН -->
 <main>
   <div class="hero">
     <div class="names-wrap">
@@ -100,111 +99,83 @@
   <div class="sections" id="sections"></div>
 </main>
 
-<!-- МОДАЛЬНЫЕ ОКНА -->
+<!-- СТАРЫЕ МОДАЛКИ -->
+<div id="galleryModal" class="fullscreen-modal">
+  <div class="settings-header"><div class="settings-title">Наша галерея</div><button class="time-modal-close" onclick="closeGallery()">✕</button></div>
+  <div class="file-upload-wrapper"><div class="file-upload-button">+ Добавить фото</div><input type="file" id="galleryUpload" accept="image/*" multiple onchange="handleUpload(event)" class="file-upload-input"></div>
+  <div id="galleryGrid" class="gallery-grid"></div>
+</div>
 
-<!-- НАСТРОЕНИЕ -->
+<div id="notesModal" class="fullscreen-modal">
+  <div class="settings-header"><div class="settings-title">Наши записочки</div><button class="time-modal-close" onclick="closeNotes()">✕</button></div>
+  <div class="note-composer"><textarea id="noteText" placeholder="Напиши что-нибудь милое..."></textarea><button class="settings-sync-btn" onclick="sendNote()">Отправить</button></div>
+  <div id="notesGrid" class="notes-grid"></div>
+</div>
+
+<div id="wishesModal" class="fullscreen-modal">
+  <div class="settings-header"><div class="settings-title">Наши желания</div><button class="time-modal-close" onclick="closeWishes()">✕</button></div>
+  <div class="wishes-header"><div class="wishes-progress-wrap"><div class="progress-info"><span>Исполнено</span><span><strong id="wishes-progress-pct">0%</strong></span></div><div class="progress-bar"><div class="progress-fill" id="wishes-progress-fill"></div></div></div></div>
+  <div class="wish-composer"><input type="text" id="wishText" placeholder="Чего бы нам хотелось?"><button class="settings-sync-btn" onclick="addWish()">Добавить</button></div>
+  <div id="wishesList" class="wishes-list"></div>
+</div>
+
+<div id="datesModal" class="fullscreen-modal">
+  <div class="settings-header"><div class="settings-title">Наши даты</div><button class="time-modal-close" onclick="closeDates()">✕</button></div>
+  <div class="date-composer"><input type="text" id="dateTitle" placeholder="Название"><div style="display:flex; gap:10px; margin-bottom:10px;"><input type="date" id="dateValue" style="flex:1; padding:16px; border-radius:16px; border:1px solid #ddd;"><select id="dateType" style="flex:1; padding:16px; border-radius:16px; border:1px solid #ddd;"><option value="anniversary">Годовщина</option><option value="birthday">День рождения</option></select></div><button class="settings-sync-btn" onclick="addDate()">Сохранить</button></div>
+  <div id="datesList" class="dates-list"></div>
+</div>
+
+<div id="timelineModal" class="fullscreen-modal">
+  <div class="settings-header"><div class="settings-title">Наши воспоминания</div><button class="time-modal-close" onclick="closeTimeline()">✕</button></div>
+  <div class="timeline-composer"><input type="text" id="eventTitle" placeholder="Что произошло?"><textarea id="eventDesc" placeholder="Детали..."></textarea><input type="date" id="eventDate"><button class="settings-sync-btn" onclick="addEvent()">Добавить</button></div>
+  <div id="timelineList" class="timeline-list"></div>
+</div>
+
+<div id="timeModal" class="fullscreen-modal">
+  <div class="settings-header"><div class="time-modal-title" id="timeModalTitle">Наше время</div><button class="time-modal-close" onclick="closeTimeModal()">✕</button></div>
+  <div class="time-block rose"><span class="day-num" id="modal-day-num">0</span><div class="day-lbl" id="modal-day-lbl">день вместе</div></div>
+  <div class="time-block mixed"><div class="time-block-title">К 1000 дням</div><div class="progress-info"><span>пройдено</span><span><strong id="modal-progress-pct">0%</strong></span></div><div class="progress-bar"><div class="progress-fill" id="modal-progress-fill"></div></div></div>
+  <div class="time-block mixed"><div class="time-block-title">Сезоны вместе</div><div class="seasons-grid"><div class="season-item">❄<div class="season-cnt" id="season-winter">0</div></div><div class="season-item">🌸<div class="season-cnt" id="season-spring">0</div></div><div class="season-item">☀<div class="season-cnt" id="season-summer">0</div></div><div class="season-item">🍂<div class="season-cnt" id="season-autumn">0</div></div></div></div>
+</div>
+
+<!-- НОВЫЕ МОДАЛКИ -->
 <div id="moodsModal" class="fullscreen-modal">
-  <div class="settings-header">
-    <div class="settings-title">Настроение дня</div>
-    <button class="time-modal-close" onclick="closeMoods()">✕</button>
-  </div>
+  <div class="settings-header"><div class="settings-title">Настроение дня</div><button class="time-modal-close" onclick="closeMoods()">✕</button></div>
   <div class="mood-current" id="mood-current">Ты еще не выбрал настроение</div>
-  <div class="mood-grid" id="mood-grid">
-    <div class="mood-item" onclick="setMood('😊')">😊<span>Радость</span></div>
-    <div class="mood-item" onclick="setMood('🥰')">🥰<span>Любовь</span></div>
-    <div class="mood-item" onclick="setMood('😴')">😴<span>Сон</span></div>
-    <div class="mood-item" onclick="setMood('😢')">😢<span>Грусть</span></div>
-    <div class="mood-item" onclick="setMood('😡')">😡<span>Злость</span></div>
-  </div>
+  <div class="mood-grid" id="mood-grid"></div>
   <button class="settings-sync-btn" onclick="addCustomMood()" style="margin-top: 20px;">+ Добавить свой</button>
 </div>
 
-<!-- МУЗЫКА -->
 <div id="musicModal" class="fullscreen-modal">
-  <div class="settings-header">
-    <div class="settings-title">Наша музыка</div>
-    <button class="time-modal-close" onclick="closeMusic()">✕</button>
-  </div>
-  
+  <div class="settings-header"><div class="settings-title">Наша музыка</div><button class="time-modal-close" onclick="closeMusic()">✕</button></div>
   <div class="music-player">
     <div class="music-cover" id="music-cover">🎵</div>
-    <div class="music-info">
-      <div class="music-title" id="music-title">Название трека</div>
-      <div class="music-artist" id="music-artist">Исполнитель</div>
-    </div>
-    
-    <div class="music-progress-wrap">
-      <div class="music-progress-bar" onclick="seekMusic(event)">
-        <div class="music-progress-fill" id="music-progress"></div>
-      </div>
-      <div class="music-time">
-        <span id="music-current-time">0:00</span>
-        <span id="music-duration">0:00</span>
-      </div>
-    </div>
-
-    <div class="music-controls">
-      <button class="music-btn" onclick="prevTrack()">⏮</button>
-      <button class="music-btn play" id="play-btn" onclick="togglePlay()">▶</button>
-      <button class="music-btn" onclick="nextTrack()">⏭</button>
-    </div>
+    <div class="music-info"><div class="music-title" id="music-title">Выбери трек</div><div class="music-artist" id="music-artist">-</div></div>
+    <div class="music-progress-wrap"><div class="music-progress-bar" onclick="seekMusic(event)"><div class="music-progress-fill" id="music-progress"></div></div><div class="music-time"><span id="music-current-time">0:00</span><span id="music-duration">0:00</span></div></div>
+    <div class="music-controls"><button class="music-btn" onclick="prevTrack()">⏮</button><button class="music-btn play" id="play-btn" onclick="togglePlay()">▶</button><button class="music-btn" onclick="nextTrack()">⏭</button></div>
   </div>
-
   <button class="settings-sync-btn" onclick="addTrackPrompt()" style="margin-bottom: 20px;">+ Добавить трек</button>
-  
   <div class="music-list" id="music-list"></div>
   <audio id="audio-player" ontimeupdate="updateProgress()" onended="nextTrack()"></audio>
 </div>
 
-<!-- КОЛЕСО -->
 <div id="wheelModal" class="fullscreen-modal">
-  <div class="settings-header">
-    <div class="settings-title">Колесо решений</div>
-    <button class="time-modal-close" onclick="closeWheel()">✕</button>
-  </div>
-  
-  <div class="wheel-container">
-    <canvas id="wheelCanvas" width="300" height="300"></canvas>
-    <div class="wheel-pointer">▼</div>
-  </div>
-  
+  <div class="settings-header"><div class="settings-title">Колесо решений</div><button class="time-modal-close" onclick="closeWheel()">✕</button></div>
+  <div class="wheel-container"><canvas id="wheelCanvas" width="300" height="300"></canvas><div class="wheel-pointer">▼</div></div>
   <button class="settings-sync-btn" onclick="spinWheel()" id="spin-btn" style="margin-top: 30px;">Крутить!</button>
   <button class="settings-sync-btn" onclick="editWheel()" style="margin-top: 10px; background: var(--blue);">Настроить сектора</button>
-  
   <div id="wheel-result" class="wheel-result"></div>
 </div>
 
-<!-- ДОСТИЖЕНИЯ -->
 <div id="achieveModal" class="fullscreen-modal">
-  <div class="settings-header">
-    <div class="settings-title">Наши достижения</div>
-    <button class="time-modal-close" onclick="closeAchievements()">✕</button>
-  </div>
+  <div class="settings-header"><div class="settings-title">Наши достижения</div><button class="time-modal-close" onclick="closeAchievements()">✕</button></div>
   <button class="settings-sync-btn" onclick="addAchievementPrompt()" style="margin-bottom: 20px;">+ Свое достижение</button>
   <div class="achievements-grid" id="achievements-grid"></div>
 </div>
 
-<!-- ОСТАЛЬНЫЕ МОДАЛКИ (Заглушки) -->
-<div id="genericModal" class="fullscreen-modal">
-  <div class="settings-header">
-    <div class="settings-title" id="genericTitle">Раздел</div>
-    <button class="time-modal-close" onclick="closeGeneric()">✕</button>
-  </div>
-  <div style="text-align: center; margin-top: 50px; font-family: 'Cormorant Garamond', serif; font-size: 24px;">
-    Скоро здесь появится магия ✨
-  </div>
-</div>
-
 <div id="settingsModal" class="fullscreen-modal">
-  <div class="settings-header">
-    <div class="settings-title">Настройки</div>
-    <button class="time-modal-close" onclick="closeSettings()">✕</button>
-  </div>
-  <div class="settings-block">
-    <div class="settings-block-title">Профиль</div>
-    <div class="profile-item"><div class="profile-name">Владик</div></div>
-    <div class="profile-item"><div class="profile-name">Сашенька</div></div>
-  </div>
+  <div class="settings-header"><div class="settings-title">Настройки</div><button class="time-modal-close" onclick="closeSettings()">✕</button></div>
+  <div class="settings-block"><div class="settings-block-title">Профиль</div><div class="profile-item"><div class="profile-name" id="name-vlad">Владик</div></div><div class="profile-item"><div class="profile-name" id="name-sasha">Сашенька</div></div></div>
   <button class="settings-logout-btn" onclick="closeSettings()">Вернуться на главную</button>
 </div>
 
