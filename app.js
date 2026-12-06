@@ -885,4 +885,4 @@ renderSections();
 renderNames();
 renderMiss();
 initRealtime();
-checkAuth();
+// checkAuth();
