@@ -17,7 +17,20 @@
 
 <div id="login" style="display: none;">
   <div class="login-card">
+    <div class="top-mark">
+      <svg class="left" width="32" height="14" viewBox="0 0 32 14"><path d="M30,7 L8,7 C3,7 0,9 0,11 C0,13 3,13 4,11 C5,9 3,7 1,8" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <svg class="right" width="32" height="14" viewBox="0 0 32 14"><path d="M30,7 L8,7 C3,7 0,9 0,11 C0,13 3,13 4,11 C5,9 3,7 1,8" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Est. 2025
+    </div>
     <div class="title">I <span class="accent">love</span> you</div>
+    <div class="ornament-line">
+      <svg width="180" height="20" viewBox="0 0 180 20">
+        <path d="M12,10 C6,10 2,8 2,5 C2,2 6,2 7,5 C8,8 5,11 0,10" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+        <line x1="18" y1="10" x2="162" y2="10" stroke="currentColor" stroke-width="1" opacity="0.7"/>
+        <path d="M168,10 C174,10 178,8 178,5 C178,2 174,2 173,5 C172,8 175,11 180,10" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M90,6 C92,8 92,12 90,14 C88,12 88,8 90,6 Z" fill="currentColor" opacity="0.65"/>
+      </svg>
+    </div>
     <div class="subtitle"><span>Владик</span><span class="dot">·</span><span>Сашенька</span></div>
     <input type="password" id="password" placeholder="ПАРОЛЬ" value="зайчики">
     <button onclick="tryLogin()">Войти</button>
@@ -35,18 +48,23 @@
 <aside id="sidebar">
   <div class="sidebar-title">Наши <span class="accent">зайчики</span></div>
   <div class="sidebar-sub">только для двоих</div>
-  <div class="nav-item" onclick="closeSidebar()"><span class="emoji">⌂</span> Главная</div>
-  <div class="nav-item" onclick="openGallery()"><span class="emoji">◐</span> Галерея</div>
-  <div class="nav-item" onclick="openNotes()"><span class="emoji">✉</span> Записочки</div>
-  <div class="nav-item" onclick="openWishes()"><span class="emoji">◇</span> Желания</div>
-  <div class="nav-item" onclick="openDates()"><span class="emoji">✧</span> Календарь дат</div>
-  <div class="nav-item" onclick="openMoods()"><span class="emoji">◡</span> Настроение</div>
-  <div class="nav-item" onclick="openMusic()"><span class="emoji">♪</span> Наша песня</div>
-  <div class="nav-item" onclick="openWheel()"><span class="emoji">◌</span> Колесо</div>
-  <div class="nav-item" onclick="openAchievements()"><span class="emoji">✦</span> Достижения</div>
-  <div class="nav-item" onclick="openTimeline()"><span class="emoji">⌛</span> Таймлайн</div>
+  <div class="nav-item" onclick="closeSidebar()"><span class="emoji">⌂</span> Главная <span class="arrow">→</span></div>
+  <div class="nav-item" onclick="openGallery()"><span class="emoji">◐</span> Галерея <span class="arrow">→</span></div>
+  <div class="nav-item" onclick="openNotes()"><span class="emoji">✉</span> Записочки <span class="arrow">→</span></div>
+  <div class="nav-item" onclick="openWishes()"><span class="emoji">◇</span> Желания <span class="arrow">→</span></div>
+  <div class="nav-item" onclick="openDates()"><span class="emoji">✧</span> Календарь дат <span class="arrow">→</span></div>
+  <div class="nav-item" onclick="openMoods()"><span class="emoji">◡</span> Настроение <span class="arrow">→</span></div>
+  <div class="nav-item" onclick="openGeneric('Подарки', 'Тайный список идей для подарков.')"><span class="emoji">❋</span> Подарки <span class="arrow">→</span></div>
+  <div class="nav-item" onclick="openMusic()"><span class="emoji">♪</span> Наша песня <span class="arrow">→</span></div>
+  <div class="nav-item" onclick="openGeneric('Мини-чат', 'Тут вы сможете переписываться, как в мессенджере.')"><span class="emoji">✎</span> Мини-чат <span class="arrow">→</span></div>
+  <div class="nav-item" onclick="openGeneric('Наши числа', 'Тут будет красивая статистика вашей пары.')"><span class="emoji">∞</span> Наши числа <span class="arrow">→</span></div>
+  <div class="nav-item" onclick="openGeneric('Куда сходить', 'Тут приложение будет предлагать вам случайные места в городе.')"><span class="emoji">📍</span> Куда сходить <span class="arrow">→</span></div>
+  <div class="nav-item" onclick="openAchievements()"><span class="emoji">✦</span> Достижения <span class="arrow">→</span></div>
+  <div class="nav-item" onclick="openWheel()"><span class="emoji">◌</span> Колесо <span class="arrow">→</span></div>
+  <div class="nav-item" onclick="openTimeline()"><span class="emoji">⌛</span> Таймлайн <span class="arrow">→</span></div>
+  <div class="nav-item" onclick="openGeneric('Вопросы дня', 'Тут вы будете отвечать на интересные вопросы друг о друге.')"><span class="emoji">?</span> Вопросы дня <span class="arrow">→</span></div>
   <div class="nav-sep"></div>
-  <div class="nav-item" onclick="openSettings()"><span class="emoji">⚙</span> Настройки</div>
+  <div class="nav-item" onclick="openSettings()"><span class="emoji">⚙</span> Настройки <span class="arrow">→</span></div>
 </aside>
 
 <!-- ЭКРАН ГАЛЕРЕИ -->
@@ -86,7 +104,7 @@
   <div id="datesList" class="dates-list"></div>
 </div>
 
-<!-- ЭКРАН НАСТРОЕНИЯ (Обновлен) -->
+<!-- ЭКРАН НАСТРОЕНИЯ (Красивые 3D иконки) -->
 <div id="moodsModal" class="fullscreen-modal">
   <div class="settings-header"><div class="settings-title">Настроение дня</div><button class="time-modal-close" onclick="closeMoods()">✕</button></div>
   <div class="mood-current" id="mood-current">Ты еще не выбрал настроение</div>
@@ -94,7 +112,7 @@
   <button class="settings-sync-btn" onclick="addCustomMood()" style="margin-top: 20px;">+ Добавить свой</button>
 </div>
 
-<!-- НОВЫЙ ЭКРАН МУЗЫКИ -->
+<!-- НОВЫЙ ЭКРАН МУЗЫКИ (Яндекс Музыка) -->
 <div id="musicModal" class="fullscreen-modal">
   <div class="settings-header"><div class="settings-title">Наша музыка</div><button class="time-modal-close" onclick="closeMusic()">✕</button></div>
   <div class="music-player">
