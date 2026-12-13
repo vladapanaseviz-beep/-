@@ -28,7 +28,7 @@
 
 <div id="overlay" onclick="toggleSidebar()"></div>
 
-<header>
+<header id="topHeader">
   <button class="icon-btn" onclick="toggleSidebar()">☰</button>
   <div class="logo-small" onclick="secretBunny()">
     <span id="custom-rabbit-left">🐰</span> 
@@ -36,23 +36,25 @@
     <span id="custom-rabbit-right">🐰</span>
   </div>
   <button class="icon-btn" onclick="openSettings()">✦</button>
+  <!-- Кнопка Готово для режима перемещения -->
+  <button id="btnDoneMove" class="icon-btn" style="display: none; background: var(--rose); color: white;" onclick="exitMoveMode()">Готово</button>
 </header>
 
 <aside id="sidebar">
   <div class="sidebar-title">Наши <span class="accent">зайчики</span></div>
   <div class="sidebar-sub">только для двоих</div>
-  <div class="nav-item" onclick="closeSidebar()"><span class="emoji">⌂</span> Главная <span class="arrow">→</span></div>
-  <div class="nav-item" onclick="openGallery()"><span class="emoji">◐</span> Галерея <span class="arrow">→</span></div>
-  <div class="nav-item" onclick="openNotes()"><span class="emoji">✉</span> Записочки <span class="arrow">→</span></div>
-  <div class="nav-item" onclick="openWishes()"><span class="emoji">◇</span> Желания <span class="arrow">→</span></div>
-  <div class="nav-item" onclick="openDates()"><span class="emoji">✧</span> Календарь дат <span class="arrow">→</span></div>
-  <div class="nav-item" onclick="openMoods()"><span class="emoji">◡</span> Настроение <span class="arrow">→</span></div>
-  <div class="nav-item" onclick="openMusic()"><span class="emoji">♪</span> Наша песня <span class="arrow">→</span></div>
-  <div class="nav-item" onclick="openWheel()"><span class="emoji">◌</span> Колесо <span class="arrow">→</span></div>
-  <div class="nav-item" onclick="openAchievements()"><span class="emoji">✦</span> Достижения <span class="arrow">→</span></div>
-  <div class="nav-item" onclick="openTimeline()"><span class="emoji">⌛</span> Таймлайн <span class="arrow">→</span></div>
+  <div class="nav-item" onclick="closeSidebar()"><span class="emoji">⌂</span> Главная</div>
+  <div class="nav-item" onclick="openGallery()"><span class="emoji">◐</span> Галерея</div>
+  <div class="nav-item" onclick="openNotes()"><span class="emoji">✉</span> Записочки</div>
+  <div class="nav-item" onclick="openWishes()"><span class="emoji">◇</span> Желания</div>
+  <div class="nav-item" onclick="openDates()"><span class="emoji">✧</span> Календарь дат</div>
+  <div class="nav-item" onclick="openMoods()"><span class="emoji">◡</span> Настроение</div>
+  <div class="nav-item" onclick="openMusic()"><span class="emoji">♪</span> Наша песня</div>
+  <div class="nav-item" onclick="openWheel()"><span class="emoji">◌</span> Колесо</div>
+  <div class="nav-item" onclick="openAchievements()"><span class="emoji">✦</span> Достижения</div>
+  <div class="nav-item" onclick="openTimeline()"><span class="emoji">⌛</span> Таймлайн</div>
   <div class="nav-sep"></div>
-  <div class="nav-item" onclick="openSettings()"><span class="emoji">⚙</span> Настройки <span class="arrow">→</span></div>
+  <div class="nav-item" onclick="openSettings()"><span class="emoji">⚙</span> Настройки</div>
 </aside>
 
 <main>
@@ -86,34 +88,38 @@
   <div class="sections" id="sections"></div>
 </main>
 
-<!-- КОНТЕКСТНОЕ МЕНЮ (У пальца) -->
+<!-- КОНТЕКСТНОЕ МЕНЮ -->
 <div id="contextMenu" class="context-menu">
   <div class="cm-option" onclick="ctxRename()"><span>✏️</span> Переименовать</div>
   <div class="cm-option" onclick="ctxChangeBg()"><span>🖼</span> Сменить фон</div>
-  <div class="cm-option" onclick="ctxMoveUp()"><span>⬆️</span> Вверх</div>
-  <div class="cm-option" onclick="ctxMoveDown()"><span>⬇️</span> Вниз</div>
+  <div class="cm-option" onclick="ctxMove()"><span>↕️</span> Переместить</div>
   <div class="cm-option" onclick="ctxHide()"><span>👁</span> Скрыть</div>
 </div>
 
-<!-- ГАЛЕРЕЯ -->
+<!-- СКРЫТЫЙ ИНПУТ ДЛЯ ФОНА КАРТОЧКИ -->
+<input type="file" id="cardBgInput" accept="image/*" style="display: none;" onchange="handleCardBgUpload(event)">
+
+<!-- ОКНО ПЕРЕИМЕНОВАНИЯ (Снизу) -->
+<div id="renameSheet" class="bottom-sheet">
+  <div class="sheet-handle"></div>
+  <div class="sheet-content">
+    <h2 style="font-family: var(--font-title); font-size: 32px; margin-bottom: 15px;">Новое название</h2>
+    <input type="text" id="renameInput" placeholder="Введите название..." style="margin-bottom: 15px;">
+    <button class="settings-sync-btn" onclick="saveRename()">Сохранить</button>
+    <button class="settings-sync-btn" onclick="closeRenameSheet()" style="background: transparent; color: var(--ink-soft); border: 1px solid rgba(0,0,0,0.1); margin-top: 10px;">Отмена</button>
+  </div>
+</div>
+
+<!-- МОДАЛКИ (Галерея, Записки и т.д. — оставляем стандартными) -->
 <div id="galleryModal" class="fullscreen-modal">
   <div class="modal-drag-handle"></div>
   <div class="settings-header"><div class="settings-title">Наша галерея</div><button class="time-modal-close" onclick="closeGallery()">✕</button></div>
   <div class="gallery-controls">
     <div class="file-upload-wrapper"><div class="file-upload-button">+ Добавить фото</div><input type="file" id="galleryUpload" accept="image/*" multiple onchange="handleUpload(event)" class="file-upload-input"></div>
-    <button class="folder-btn" onclick="createFolderPrompt()">+ Папка</button>
   </div>
-  <div class="folders-container" id="foldersContainer"></div>
   <div class="gallery-grid" id="galleryGrid"></div>
 </div>
 
-<!-- ЛАЙТБОКС -->
-<div id="lightbox" class="lightbox">
-  <div class="lightbox-close" onclick="closeLightbox()">✕</div>
-  <div class="lightbox-scroll" id="lightboxScroll"></div>
-</div>
-
-<!-- ЗАПИСОЧКИ -->
 <div id="notesModal" class="fullscreen-modal">
   <div class="modal-drag-handle"></div>
   <div class="settings-header"><div class="settings-title">Наши записочки</div><button class="time-modal-close" onclick="closeNotes()">✕</button></div>
@@ -121,7 +127,6 @@
   <div id="notesGrid" class="notes-grid"></div>
 </div>
 
-<!-- ЖЕЛАНИЯ -->
 <div id="wishesModal" class="fullscreen-modal">
   <div class="modal-drag-handle"></div>
   <div class="settings-header"><div class="settings-title">Наши желания</div><button class="time-modal-close" onclick="closeWishes()">✕</button></div>
@@ -130,19 +135,17 @@
   <div id="wishesList" class="wishes-list"></div>
 </div>
 
-<!-- ДАТЫ -->
 <div id="datesModal" class="fullscreen-modal">
   <div class="modal-drag-handle"></div>
   <div class="settings-header"><div class="settings-title">Наши даты</div><button class="time-modal-close" onclick="closeDates()">✕</button></div>
   <div class="date-composer">
     <input type="text" id="dateTitle" placeholder="Название (например, Годовщина)">
-    <div style="display: flex; gap: 10px; margin-bottom: 10px;"><input type="date" id="dateValue" style="flex: 1;"><select id="dateType" style="flex: 1;"><option value="anniversary">Годовщина</option><option value="birthday">День рождения</option><option value="other">Другое</option></select></div>
+    <div style="display: flex; gap: 10px; margin-bottom: 10px;"><input type="date" id="dateValue" style="flex: 1;"><select id="dateType" style="flex: 1;"><option value="anniversary">Годовщина</option><option value="birthday">День рождения</option></select></div>
     <button class="settings-sync-btn" onclick="addDate()">Сохранить дату</button>
   </div>
   <div id="datesList" class="dates-list"></div>
 </div>
 
-<!-- НАСТРОЕНИЕ -->
 <div id="moodsModal" class="fullscreen-modal">
   <div class="modal-drag-handle"></div>
   <div class="settings-header"><div class="settings-title">Настроение дня</div><button class="time-modal-close" onclick="closeMoods()">✕</button></div>
@@ -151,7 +154,6 @@
   <button class="settings-sync-btn" onclick="addCustomMood()" style="margin-top: 20px; background: var(--blue);">+ Добавить свой</button>
 </div>
 
-<!-- МУЗЫКА -->
 <div id="musicModal" class="fullscreen-modal">
   <div class="modal-drag-handle"></div>
   <div class="settings-header"><div class="settings-title">Наша музыка</div><button class="time-modal-close" onclick="closeMusic()">✕</button></div>
@@ -166,7 +168,6 @@
   <audio id="audio-player" ontimeupdate="updateProgress()" onended="nextTrack()"></audio>
 </div>
 
-<!-- КОЛЕСО -->
 <div id="wheelModal" class="fullscreen-modal">
   <div class="modal-drag-handle"></div>
   <div class="settings-header"><div class="settings-title">Колесо решений</div><button class="time-modal-close" onclick="closeWheel()">✕</button></div>
@@ -178,7 +179,6 @@
   <div id="wheel-result" class="wheel-result"></div>
 </div>
 
-<!-- ДОСТИЖЕНИЯ -->
 <div id="achieveModal" class="fullscreen-modal">
   <div class="modal-drag-handle"></div>
   <div class="settings-header"><div class="settings-title">Наши достижения</div><button class="time-modal-close" onclick="closeAchievements()">✕</button></div>
@@ -186,7 +186,6 @@
   <div class="achievements-grid" id="achievements-grid"></div>
 </div>
 
-<!-- ТАЙМЛАЙН -->
 <div id="timelineModal" class="fullscreen-modal">
   <div class="modal-drag-handle"></div>
   <div class="settings-header"><div class="settings-title">Наши воспоминания</div><button class="time-modal-close" onclick="closeTimeline()">✕</button></div>
@@ -194,7 +193,7 @@
   <div id="timelineList" class="timeline-list"></div>
 </div>
 
-<!-- НАСТРОЙКИ (ГЛОБАЛЬНЫЕ) -->
+<!-- НАСТРОЙКИ -->
 <div id="settingsModal" class="fullscreen-modal">
   <div class="modal-drag-handle"></div>
   <div class="settings-header"><div class="settings-title">Настройки</div><button class="time-modal-close" onclick="closeSettings()">✕</button></div>
@@ -219,25 +218,15 @@
   </div>
 
   <div class="settings-block">
-    <div class="settings-block-title">Кастомизация (Свои картинки)</div>
+    <div class="settings-block-title">Кастомизация</div>
     <div class="custom-upload-row">
-      <span>Кролики у логотипа</span>
+      <span>Кролики</span>
       <input type="file" accept="image/*" onchange="uploadCustomImage(event, 'rabbit')">
-    </div>
-    <div class="custom-upload-row">
-      <span>Сердечки на фоне</span>
-      <input type="file" accept="image/*" onchange="uploadCustomImage(event, 'heart')">
     </div>
     <div class="custom-upload-row">
       <span>Фон приложения</span>
       <input type="file" accept="image/*" onchange="uploadCustomImage(event, 'bg_main')">
     </div>
-  </div>
-
-  <div class="settings-block">
-    <div class="settings-block-title">Профиль</div>
-    <div class="profile-item"><div class="profile-info"><div class="profile-name" id="name-vlad">Владик</div></div></div>
-    <div class="profile-item"><div class="profile-info"><div class="profile-name" id="name-sasha">Сашенька</div></div></div>
   </div>
   <button class="settings-logout-btn" onclick="closeSettings()">Вернуться на главную</button>
 </div>
@@ -247,7 +236,7 @@
   <div class="sheet-handle"></div>
   <div class="sheet-content">
     <h2 id="detail-title">Детали</h2>
-    <div id="detail-body" style="margin-bottom: 20px; font-family: 'Cormorant Garamond', serif; font-size: 24px; font-weight: 600;"></div>
+    <div id="detail-body" style="margin-bottom: 20px; font-family: var(--font-serif); font-size: 24px; font-weight: 600;"></div>
     <textarea id="detail-notes" placeholder="Добавить пометку или описание..."></textarea>
     <button class="settings-sync-btn" onclick="saveDetails()">Сохранить изменения</button>
     <button class="settings-sync-btn" onclick="deleteDetailItem()" style="background: transparent; color: var(--rose); border: 1px solid var(--rose); margin-top: 10px;">Удалить</button>
@@ -255,20 +244,25 @@
   </div>
 </div>
 
-<!-- ВРЕМЯ (С фоном и ползунком) -->
+<!-- ВРЕМЯ (С новым троеточием) -->
 <div id="timeModal" class="fullscreen-modal time-modal-custom-bg">
   <div class="time-bg-wrapper" id="timeBgWrapper">
      <div class="time-overlay" id="timeOverlay"></div>
   </div>
   
+  <div class="time-modal-header" style="position: relative; z-index: 10; padding-top: 10px;">
+    <div class="time-modal-title" id="timeModalTitle" style="color: white; text-shadow: 0 2px 5px rgba(0,0,0,0.5);">Наше <span class="accent">время</span></div>
+    
+    <!-- Кнопки управления окном времени -->
+    <div style="display:flex; gap:10px;">
+      <button class="time-modal-close" onclick="openTimeBgUpload()" style="background: rgba(255,255,255,0.2); color: white; border: none; font-size: 18px;">⋮</button>
+      <button class="time-modal-close" onclick="closeTimeModal()" style="background: rgba(255,255,255,0.2); color: white; border: none;">✕</button>
+    </div>
+  </div>
+  
   <div class="time-tabs" style="position: relative; z-index: 10;">
     <button class="time-tab active" id="tab-together" onclick="switchTimeTab('together')">Вместе</button>
     <button class="time-tab" id="tab-friends" onclick="switchTimeTab('friends')">Дружба</button>
-  </div>
-  
-  <div class="time-modal-header" style="position: relative; z-index: 10;">
-    <div class="time-modal-title" id="timeModalTitle" style="color: white; text-shadow: 0 2px 5px rgba(0,0,0,0.5);">Наше <span class="accent">время</span></div>
-    <button class="time-modal-close" onclick="closeTimeModal()" style="background: rgba(255,255,255,0.2); color: white; border: none;">✕</button>
   </div>
   
   <div style="position: relative; z-index: 10;">
@@ -291,10 +285,13 @@
     </div>
 
     <div class="time-block glass-panel">
-      <div class="time-block-title" style="color: white;">Настройка фона</div>
+      <div class="time-block-title" style="color: white;">Затемнение фона</div>
       <input type="range" id="bgOverlaySlider" min="0" max="90" value="40" style="width: 100%;" oninput="updateBgOverlay(this.value)">
     </div>
   </div>
+  
+  <!-- Скрытый инпут для загрузки фона времени -->
+  <input type="file" id="timeBgInput" accept="image/*" style="display: none;" onchange="handleTimeBgUpload(event)">
 </div>
 
 <script src="app.js"></script>
