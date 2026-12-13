@@ -2,20 +2,17 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Наши зайчики</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Inter:wght@300;400;500&family=Caveat:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
-<body>
+<body data-theme="light" data-color="rose">
 
-<div id="sparks"></div>
+<canvas id="particleCanvas"></canvas>
 <div id="trail"></div>
-<div id="confetti"></div>
-
-<!-- Тосты (Уведомления) -->
 <div id="toastContainer"></div>
 
 <!-- ВХОД (ОТКЛЮЧЕН) -->
@@ -33,7 +30,11 @@
 
 <header>
   <button class="icon-btn" onclick="toggleSidebar()">☰</button>
-  <div class="logo-small" onclick="secretBunny()">В <span class="heart">♥</span> С</div>
+  <div class="logo-small" onclick="secretBunny()">
+    <span id="custom-rabbit-left">🐰</span> 
+    В <span class="heart">♥</span> С 
+    <span id="custom-rabbit-right">🐰</span>
+  </div>
   <button class="icon-btn" onclick="openSettings()">✦</button>
 </header>
 
@@ -70,11 +71,11 @@
     <div class="miss-bar"><div class="miss-bar-blue" id="miss-bar-blue" style="width:50%"></div><div class="miss-bar-sep"></div><div class="miss-bar-rose" id="miss-bar-rose" style="width:50%"></div></div>
 
     <div class="counters">
-      <div class="counter-box together" onclick="openTimeModal()">
+      <div class="counter-box together" id="card-together" onclick="openTimeModal('together')">
         <div class="counter-kicker">Вместе</div>
         <div class="counter-nums"><div class="num-item"><span class="num-val" data-k="months">0</span><span class="num-lbl">мес</span></div><div class="num-item"><span class="num-val" data-k="remDays">0</span><span class="num-lbl">дн</span></div><div class="num-item"><span class="num-val" data-k="hours">00</span><span class="num-lbl">час</span></div><div class="num-item"><span class="num-val" data-k="minutes">00</span><span class="num-lbl">мин</span></div><div class="num-item"><span class="num-val secs" data-k="seconds">00</span><span class="num-lbl">сек</span></div></div>
       </div>
-      <div class="counter-box friends" onclick="openTimeModal()">
+      <div class="counter-box friends" id="card-friends" onclick="openTimeModal('friends')">
         <div class="counter-kicker">Дружим</div>
         <div class="counter-nums"><div class="num-item"><span class="num-val" data-k="months">0</span><span class="num-lbl">мес</span></div><div class="num-item"><span class="num-val" data-k="remDays">0</span><span class="num-lbl">дн</span></div><div class="num-item"><span class="num-val" data-k="hours">00</span><span class="num-lbl">час</span></div><div class="num-item"><span class="num-val" data-k="minutes">00</span><span class="num-lbl">мин</span></div><div class="num-item"><span class="num-val secs" data-k="seconds">00</span><span class="num-lbl">сек</span></div></div>
       </div>
@@ -85,21 +86,28 @@
   <div class="sections" id="sections"></div>
 </main>
 
+<!-- КОНТЕКСТНОЕ МЕНЮ (У пальца) -->
+<div id="contextMenu" class="context-menu">
+  <div class="cm-option" onclick="ctxRename()"><span>✏️</span> Переименовать</div>
+  <div class="cm-option" onclick="ctxChangeBg()"><span>🖼</span> Сменить фон</div>
+  <div class="cm-option" onclick="ctxMoveUp()"><span>⬆️</span> Вверх</div>
+  <div class="cm-option" onclick="ctxMoveDown()"><span>⬇️</span> Вниз</div>
+  <div class="cm-option" onclick="ctxHide()"><span>👁</span> Скрыть</div>
+</div>
+
 <!-- ГАЛЕРЕЯ -->
 <div id="galleryModal" class="fullscreen-modal">
   <div class="modal-drag-handle"></div>
   <div class="settings-header"><div class="settings-title">Наша галерея</div><button class="time-modal-close" onclick="closeGallery()">✕</button></div>
-  
   <div class="gallery-controls">
     <div class="file-upload-wrapper"><div class="file-upload-button">+ Добавить фото</div><input type="file" id="galleryUpload" accept="image/*" multiple onchange="handleUpload(event)" class="file-upload-input"></div>
     <button class="folder-btn" onclick="createFolderPrompt()">+ Папка</button>
   </div>
-
   <div class="folders-container" id="foldersContainer"></div>
   <div class="gallery-grid" id="galleryGrid"></div>
 </div>
 
-<!-- ЛАЙТБОКС (Просмотр фото) -->
+<!-- ЛАЙТБОКС -->
 <div id="lightbox" class="lightbox">
   <div class="lightbox-close" onclick="closeLightbox()">✕</div>
   <div class="lightbox-scroll" id="lightboxScroll"></div>
@@ -186,15 +194,55 @@
   <div id="timelineList" class="timeline-list"></div>
 </div>
 
-<!-- НАСТРОЙКИ -->
+<!-- НАСТРОЙКИ (ГЛОБАЛЬНЫЕ) -->
 <div id="settingsModal" class="fullscreen-modal">
   <div class="modal-drag-handle"></div>
   <div class="settings-header"><div class="settings-title">Настройки</div><button class="time-modal-close" onclick="closeSettings()">✕</button></div>
-  <div class="settings-block"><div class="settings-block-title">Профиль</div><div class="profile-item"><div class="profile-info"><div class="profile-name" id="name-vlad">Владик</div></div></div><div class="profile-item"><div class="profile-info"><div class="profile-name" id="name-sasha">Сашенька</div></div></div></div>
+  
+  <div class="settings-block">
+    <div class="settings-block-title">Тема оформления</div>
+    <div class="theme-options">
+      <button class="theme-btn" onclick="setTheme('light')">☀️ Светлая</button>
+      <button class="theme-btn" onclick="setTheme('dark')">🌙 Тёмная</button>
+      <button class="theme-btn" onclick="setTheme('auto')">🌓 Авто</button>
+    </div>
+  </div>
+
+  <div class="settings-block">
+    <div class="settings-block-title">Цветовая схема</div>
+    <div class="color-options">
+      <div class="color-swatch" style="background: linear-gradient(135deg, #E8457F, #3B82F6)" onclick="setColorTheme('rose')"></div>
+      <div class="color-swatch" style="background: linear-gradient(135deg, #D97706, #C2410C)" onclick="setColorTheme('autumn')"></div>
+      <div class="color-swatch" style="background: linear-gradient(135deg, #7C3AED, #4C1D95)" onclick="setColorTheme('night')"></div>
+      <div class="color-swatch" style="background: linear-gradient(135deg, #059669, #F59E0B)" onclick="setColorTheme('emerald')"></div>
+    </div>
+  </div>
+
+  <div class="settings-block">
+    <div class="settings-block-title">Кастомизация (Свои картинки)</div>
+    <div class="custom-upload-row">
+      <span>Кролики у логотипа</span>
+      <input type="file" accept="image/*" onchange="uploadCustomImage(event, 'rabbit')">
+    </div>
+    <div class="custom-upload-row">
+      <span>Сердечки на фоне</span>
+      <input type="file" accept="image/*" onchange="uploadCustomImage(event, 'heart')">
+    </div>
+    <div class="custom-upload-row">
+      <span>Фон приложения</span>
+      <input type="file" accept="image/*" onchange="uploadCustomImage(event, 'bg_main')">
+    </div>
+  </div>
+
+  <div class="settings-block">
+    <div class="settings-block-title">Профиль</div>
+    <div class="profile-item"><div class="profile-info"><div class="profile-name" id="name-vlad">Владик</div></div></div>
+    <div class="profile-item"><div class="profile-info"><div class="profile-name" id="name-sasha">Сашенька</div></div></div>
+  </div>
   <button class="settings-logout-btn" onclick="closeSettings()">Вернуться на главную</button>
 </div>
 
-<!-- ДЕТАЛИ (Нижняя панель) -->
+<!-- ДЕТАЛИ -->
 <div id="detailModal" class="bottom-sheet">
   <div class="sheet-handle"></div>
   <div class="sheet-content">
@@ -207,27 +255,47 @@
   </div>
 </div>
 
-<!-- ВРЕМЯ -->
-<div id="timeModal" class="fullscreen-modal">
-  <div class="time-tabs">
+<!-- ВРЕМЯ (С фоном и ползунком) -->
+<div id="timeModal" class="fullscreen-modal time-modal-custom-bg">
+  <div class="time-bg-wrapper" id="timeBgWrapper">
+     <div class="time-overlay" id="timeOverlay"></div>
+  </div>
+  
+  <div class="time-tabs" style="position: relative; z-index: 10;">
     <button class="time-tab active" onclick="switchTimeTab('together')">Вместе</button>
     <button class="time-tab" onclick="switchTimeTab('friends')">Дружба</button>
   </div>
-  <div class="time-modal-header"><div class="time-modal-title" id="timeModalTitle">Наше <span class="accent">время</span></div><button class="time-modal-close" onclick="closeTimeModal()">✕</button></div>
-  <div class="time-block rose"><span class="day-num" id="modal-day-num">0</span><div class="day-lbl" id="modal-day-lbl">день вместе</div></div>
-  <div class="time-block mixed"><div class="time-block-title">К 1000 дням</div><div class="progress-info"><span>пройдено</span><span><strong id="modal-progress-pct">0%</strong></span></div><div class="progress-bar"><div class="progress-fill" id="modal-progress-fill"></div></div><div class="progress-hint" id="modal-progress-hint">— осталось <strong>0</strong> дней</div></div>
-  <div class="time-block rose"><div class="time-block-title">До годовщины</div><span class="anniv-num" id="modal-anniv-num">0</span><div class="anniv-lbl" id="modal-anniv-lbl">дней до 5 декабря</div></div>
-  <div class="time-block mixed"><div class="time-block-title">Сезоны вместе</div><div class="seasons-grid">
-    <div class="season-item season-winter"><span class="season-emoji">❄</span><div class="season-cnt" id="season-winter">0</div><div class="season-lbl">зим</div></div>
-    <div class="season-item season-spring"><span class="season-emoji">🌸</span><div class="season-cnt" id="season-spring">0</div><div class="season-lbl">вёсен</div></div>
-    <div class="season-item season-summer"><span class="season-emoji">☀</span><div class="season-cnt" id="season-summer">0</div><div class="season-lbl">лет</div></div>
-    <div class="season-item season-autumn"><span class="season-emoji">🍂</span><div class="season-cnt" id="season-autumn">0</div><div class="season-lbl">осеней</div></div>
-  </div></div>
-  <div class="time-block mixed"><div class="time-block-title">Это целых</div><div class="equiv-row"><span class="equiv-num" id="equiv-hours">0</span><span class="equiv-lbl">часов вместе</span></div><div class="equiv-row"><span class="equiv-num" id="equiv-minutes">0</span><span class="equiv-lbl">минут</span></div><div class="equiv-row"><span class="equiv-num" id="equiv-seconds">0</span><span class="equiv-lbl">секунд</span></div></div>
-</div>
+  
+  <div class="time-modal-header" style="position: relative; z-index: 10;">
+    <div class="time-modal-title" id="timeModalTitle" style="color: white; text-shadow: 0 2px 5px rgba(0,0,0,0.5);">Наше <span class="accent">время</span></div>
+    <button class="time-modal-close" onclick="closeTimeModal()" style="background: rgba(255,255,255,0.2); color: white; border: none;">✕</button>
+  </div>
+  
+  <div style="position: relative; z-index: 10;">
+    <div class="time-block glass-panel"><span class="day-num" id="modal-day-num">0</span><div class="day-lbl" style="color:white;">день вместе</div></div>
+    
+    <div class="time-block glass-panel">
+      <div class="time-block-title" style="color: white;">К 1000 дням</div>
+      <div class="progress-info" style="color: white;"><span>пройдено</span><span><strong id="modal-progress-pct" style="color: white;">0%</strong></span></div>
+      <div class="progress-bar"><div class="progress-fill" id="modal-progress-fill"></div></div>
+    </div>
 
-<!-- КАРТОЧКИ МЕНЮ (для тряски) -->
-<div id="cardMenu"><div class="card-menu-sheet" id="cardMenuSheet"></div></div>
+    <div class="time-block glass-panel">
+      <div class="time-block-title" style="color: white;">Сезоны вместе</div>
+      <div class="seasons-grid">
+        <div class="season-item season-winter"><span class="season-emoji">❄</span><div class="season-cnt" id="season-winter">0</div></div>
+        <div class="season-item season-spring"><span class="season-emoji">🌸</span><div class="season-cnt" id="season-spring">0</div></div>
+        <div class="season-item season-summer"><span class="season-emoji">☀</span><div class="season-cnt" id="season-summer">0</div></div>
+        <div class="season-item season-autumn"><span class="season-emoji">🍂</span><div class="season-cnt" id="season-autumn">0</div></div>
+      </div>
+    </div>
+
+    <div class="time-block glass-panel">
+      <div class="time-block-title" style="color: white;">Настройка фона</div>
+      <input type="range" id="bgOverlaySlider" min="0" max="90" value="40" style="width: 100%;" oninput="updateBgOverlay(this.value)">
+    </div>
+  </div>
+</div>
 
 <script src="app.js"></script>
 </body>
