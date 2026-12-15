@@ -251,7 +251,6 @@ function ctxMove() {
   document.getElementById('btnDoneMove').style.display = 'flex';
   document.querySelectorAll('.section-card').forEach(c => {
     c.style.cursor = 'grab';
-    // Включаем draggable через кастомные события
     makeDraggable(c);
   });
   showToast('Зажми и перетащи карточку');
@@ -274,7 +273,7 @@ function ctxHide() {
   }
 }
 
-// === ПРОСТОЙ DRAG AND DROP ===
+// === DRAG AND DROP ===
 let draggedItem = null;
 function makeDraggable(item) {
   item.addEventListener('dragstart', () => { draggedItem = item; item.classList.add('dragging'); });
@@ -335,7 +334,6 @@ function loadAppearance() {
 }
 loadAppearance();
 
-// === СЖАТИЕ И КАСТОМ ===
 function compressImage(file, maxWidth = 400) {
   return new Promise((resolve) => {
     const reader = new FileReader();
@@ -371,7 +369,6 @@ function applyCustomImages() {
     document.getElementById('custom-rabbit-left').innerHTML = `<img src="${rabbit}" style="height:24px; width:24px; object-fit:contain;">`;
     document.getElementById('custom-rabbit-right').innerHTML = `<img src="${rabbit}" style="height:24px; width:24px; object-fit:contain;">`;
   }
-  
   const bgMain = localStorage.getItem('custom_bg_main');
   if (bgMain) {
     document.body.style.backgroundImage = `url(${bgMain})`;
@@ -414,10 +411,7 @@ function openTimeModal(mode) {
   switchTimeTab(mode);
   initParticles(mode === 'together' ? 'snow' : 'leaf');
 }
-function closeTimeModal() { 
-  closeModal('timeModal'); 
-  initParticles('heart');
-}
+function closeTimeModal() { closeModal('timeModal'); initParticles('heart'); }
 function switchTimeTab(mode) {
   currentTimeMode = mode;
   document.getElementById('tab-together').classList.toggle('active', mode === 'together');
@@ -446,7 +440,6 @@ function updateTimeModal() {
   document.getElementById('season-summer').textContent = s.summer;
   document.getElementById('season-autumn').textContent = s.autumn;
 }
-
 function openTimeBgUpload() { document.getElementById('timeBgInput').click(); }
 async function handleTimeBgUpload(event) {
   const file = event.target.files[0];
@@ -454,9 +447,8 @@ async function handleTimeBgUpload(event) {
   const base64 = await compressImage(file, 800);
   localStorage.setItem(`bg_${currentTimeMode}`, base64);
   updateTimeModal();
-  showToast('Фон времени обновлен!');
+  showToast('Фон обновлен!');
 }
-
 function updateBgOverlay(val) { document.getElementById('timeOverlay').style.opacity = val / 100; localStorage.setItem('bg_overlay', val); }
 function getSeasonsCount(start, now) {
   const sets = { winter: new Set(), spring: new Set(), summer: new Set(), autumn: new Set() };
@@ -470,7 +462,7 @@ function getSeasonsCount(start, now) {
   return { winter: sets.winter.size, spring: sets.spring.size, summer: sets.summer.size, autumn: sets.autumn.size };
 }
 
-// === СКУЧАЮ И ЛАПКИ ===
+// === РАЗДЕЛЫ И ОСТАЛЬНОЕ ===
 let missData = { v: 0, s: 0 };
 function addMiss(who) {
   missData[who]++;
@@ -483,19 +475,151 @@ function addMiss(who) {
   showToast(`${who === 'v' ? names.v : names.s} скучает по тебе ❤️`);
 }
 
-(function initTrail() {
-  const wrap = document.getElementById('trail');
-  const PAW_SVG = `<svg width="22" height="22" viewBox="0 0 22 22" fill="currentColor"><ellipse cx="11" cy="15" rx="5" ry="4.2"/><ellipse cx="5.5" cy="9" rx="2" ry="2.6"/><ellipse cx="16.5" cy="9" rx="2" ry="2.6"/><ellipse cx="8.5" cy="5.5" rx="1.7" ry="2.2"/><ellipse cx="13.5" cy="5.5" rx="1.7" ry="2.2"/></svg>`;
-  let toggle = 0;
-  document.addEventListener('touchstart', (e) => { 
-    const p = document.createElement('div'); p.className = 'trail-paw';
-    p.style.color = toggle % 2 === 0 ? '#E8457F' : '#3B82F6'; toggle++;
-    p.style.left = e.touches[0].clientX + 'px'; p.style.top = e.touches[0].clientY + 'px';
-    p.innerHTML = PAW_SVG; wrap.appendChild(p); setTimeout(() => p.remove(), 1300);
-  }, { passive: true });
-})();
+// === БАЗА ФОТО ===
+function initGalleryDB() {
+  if (!window.indexedDB) return;
+  const request = indexedDB.open('GalleryDB', 1);
+  request.onupgradeneeded = (e) => { e.target.result.createObjectStore('photos', { keyPath: 'id', autoIncrement: true }); };
+  request.onsuccess = (e) => { idb = e.target.result; loadPhotosFromDB(); };
+}
+function loadPhotosFromDB() {
+  if (!idb) return;
+  const tx = idb.transaction('photos', 'readonly');
+  const req = tx.objectStore('photos').getAll();
+  req.onsuccess = () => {
+    dbPhotos.forEach(p => URL.revokeObjectURL(p.url));
+    dbPhotos = req.result.map(item => ({ id: item.id, url: URL.createObjectURL(item.file), folder: item.folder || 'all' }));
+    renderGallery();
+  };
+}
+function handleUpload(event) {
+  const files = event.target.files;
+  if (!files || files.length === 0 || !idb) return;
+  const tx = idb.transaction('photos', 'readwrite');
+  const store = tx.objectStore('photos');
+  for (let i = 0; i < files.length; i++) { store.add({ file: files[i], folder: 'all' }); }
+  tx.oncomplete = () => { loadPhotosFromDB(); playSound('pop'); };
+}
+function deletePhoto(id, e) {
+  e.stopPropagation();
+  if (!idb) return;
+  if (confirm('Удалить это фото?')) {
+    const tx = idb.transaction('photos', 'readwrite');
+    tx.objectStore('photos').delete(id);
+    tx.oncomplete = () => loadPhotosFromDB();
+  }
+}
 
-// ... (Остальные функции: openGallery, openNotes, openWishes и т.д. оставляем из предыдущего кода, они не менялись) ...
+function openGallery() { openModal('galleryModal'); renderGallery(); }
+function closeGallery() { closeModal('galleryModal'); }
+function renderGallery() {
+  const grid = document.getElementById('galleryGrid');
+  grid.innerHTML = '';
+  if (dbPhotos.length === 0) { grid.innerHTML = '<div class="gallery-empty">сдесь должно быть твоё красивое личико, котёнок</div>'; return; }
+  dbPhotos.forEach((photo) => {
+    const div = document.createElement('div');
+    div.className = 'gallery-item';
+    div.innerHTML = `<img src="${photo.url}">`;
+    div.onclick = () => openLightbox(photo.url);
+    grid.appendChild(div);
+  });
+}
+function openLightbox(url) {
+  document.getElementById('lightboxScroll').innerHTML = `<img src="${url}">`;
+  document.getElementById('lightbox').classList.add('open');
+  playSound('ding');
+}
+function closeLightbox() { document.getElementById('lightbox').classList.remove('open'); }
+
+// Записки
+function openNotes() { openModal('notesModal'); renderNotes(); }
+function closeNotes() { closeModal('notesModal'); }
+function sendNote() {
+  const text = document.getElementById('noteText').value.trim();
+  if (!text) return;
+  localNotes.unshift({ id: Date.now(), text: text, notes: '' });
+  localStorage.setItem(STORAGE_LOCAL_NOTES, JSON.stringify(localNotes));
+  document.getElementById('noteText').value = '';
+  renderNotes(); playSound('pop');
+}
+function renderNotes() {
+  const grid = document.getElementById('notesGrid');
+  grid.innerHTML = localNotes.length ? localNotes.map(n => `<div class="note-item" onclick="openDetail('note', ${n.id})">${n.text}</div>`).join('') : '<div class="gallery-empty">Пусто...</div>';
+}
+
+// Желания
+function openWishes() { openModal('wishesModal'); renderWishes(); }
+function closeWishes() { closeModal('wishesModal'); }
+function addWish() {
+  const text = document.getElementById('wishText').value.trim();
+  if (!text) return;
+  localWishes.push({ id: Date.now(), text: text, is_done: false, notes: '' });
+  localStorage.setItem(STORAGE_LOCAL_WISHES, JSON.stringify(localWishes));
+  document.getElementById('wishText').value = '';
+  renderWishes(); playSound('pop');
+}
+function renderWishes() {
+  const list = document.getElementById('wishesList');
+  list.innerHTML = localWishes.length ? localWishes.map(w => `<div class="wish-item ${w.is_done ? 'done' : ''}" onclick="openDetail('wish', ${w.id})">${w.text}</div>`).join('') : '<div class="gallery-empty">Пусто...</div>';
+}
+
+// Даты
+function openDates() { openModal('datesModal'); renderDates(); }
+function closeDates() { closeModal('datesModal'); }
+function addDate() {
+  const title = document.getElementById('dateTitle').value.trim();
+  const dateVal = document.getElementById('dateValue').value;
+  if (!title || !dateVal) return;
+  localDates.push({ id: Date.now(), title: title, date_value: new Date(dateVal).toISOString(), notes: '' });
+  localStorage.setItem(STORAGE_LOCAL_DATES, JSON.stringify(localDates));
+  renderDates(); playSound('pop');
+}
+function renderDates() {
+  const list = document.getElementById('datesList');
+  list.innerHTML = localDates.length ? localDates.map(d => `<div class="date-item" onclick="openDetail('date', ${d.id})">${d.title}</div>`).join('') : '<div class="gallery-empty">Нет дат.</div>';
+}
+
+// Детали
+function openDetail(type, id) {
+  currentDetailType = type; currentDetailId = id;
+  let item, title, body, notes;
+  if (type === 'wish') { item = localWishes.find(w => w.id === id); title = 'Желание'; body = item.text; notes = item.notes || ''; }
+  else if (type === 'note') { item = localNotes.find(n => n.id === id); title = 'Записочка'; body = item.text; notes = item.notes || ''; }
+  else if (type === 'date') { item = localDates.find(d => d.id === id); title = item.title; body = new Date(item.date_value).toLocaleDateString('ru-RU'); notes = item.notes || ''; }
+  document.getElementById('detail-title').textContent = title;
+  document.getElementById('detail-body').textContent = body;
+  document.getElementById('detail-notes').value = notes;
+  document.getElementById('detailModal').classList.add('open');
+}
+function closeDetail() { document.getElementById('detailModal').classList.remove('open'); currentDetailType = null; }
+function saveDetails() {
+  const notes = document.getElementById('detail-notes').value;
+  if (currentDetailType === 'wish') { const item = localWishes.find(w => w.id === currentDetailId); if (item) { item.notes = notes; localStorage.setItem(STORAGE_LOCAL_WISHES, JSON.stringify(localWishes)); } }
+  else if (currentDetailType === 'note') { const item = localNotes.find(n => n.id === currentDetailId); if (item) { item.notes = notes; localStorage.setItem(STORAGE_LOCAL_NOTES, JSON.stringify(localNotes)); } }
+  else if (currentDetailType === 'date') { const item = localDates.find(d => d.id === currentDetailId); if (item) { item.notes = notes; localStorage.setItem(STORAGE_LOCAL_DATES, JSON.stringify(localDates)); } }
+  closeDetail(); showToast('Сохранено!'); playSound('pop');
+}
+function deleteDetailItem() {
+  if (!confirm('Точно удалить?')) return;
+  if (currentDetailType === 'wish') { localWishes = localWishes.filter(w => w.id !== currentDetailId); localStorage.setItem(STORAGE_LOCAL_WISHES, JSON.stringify(localWishes)); renderWishes(); }
+  else if (currentDetailType === 'note') { localNotes = localNotes.filter(n => n.id !== currentDetailId); localStorage.setItem(STORAGE_LOCAL_NOTES, JSON.stringify(localNotes)); renderNotes(); }
+  else if (currentDetailType === 'date') { localDates = localDates.filter(d => d.id !== currentDetailId); localStorage.setItem(STORAGE_LOCAL_DATES, JSON.stringify(localDates)); renderDates(); }
+  closeDetail();
+}
+
+// Остальные модалки (заглушки для работоспособности)
+function openMoods() { openModal('moodsModal'); }
+function closeMoods() { closeModal('moodsModal'); }
+function openMusic() { openModal('musicModal'); }
+function closeMusic() { closeModal('musicModal'); }
+function openWheel() { openModal('wheelModal'); }
+function closeWheel() { closeModal('wheelModal'); }
+function openAchievements() { openModal('achieveModal'); }
+function closeAchievements() { closeModal('achieveModal'); }
+function openTimeline() { openModal('timelineModal'); }
+function closeTimeline() { closeModal('timelineModal'); }
+function openSettings() { openModal('settingsModal'); }
+function closeSettings() { closeModal('settingsModal'); }
 
 // Инициализация
 initGalleryDB();
