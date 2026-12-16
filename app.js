@@ -59,7 +59,6 @@ function playSound(type) {
   osc.start(); osc.stop(audioCtx.currentTime + 0.2);
 }
 
-// === ТОСТЫ ===
 function showToast(msg) {
   const container = document.getElementById('toastContainer');
   const toast = document.createElement('div'); toast.className = 'toast'; toast.textContent = msg;
@@ -67,7 +66,7 @@ function showToast(msg) {
   setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 300); }, 3000);
 }
 
-// === ПЕРЕМЕННЫЕ ===
+// === КОНСТАНТЫ ===
 const SECTIONS = [
   { id: 'gallery', title: 'Галерея', action: 'openGallery()' }, { id: 'notes', title: 'Записочки', action: 'openNotes()' },
   { id: 'wishes', title: 'Желания', action: 'openWishes()' }, { id: 'dates', title: 'Даты', action: 'openDates()' },
@@ -75,6 +74,9 @@ const SECTIONS = [
   { id: 'wheel', title: 'Колесо', action: 'openWheel()' }, { id: 'achieve', title: 'Достижения', action: 'openAchievements()' },
   { id: 'timeline', title: 'Таймлайн', action: 'openTimeline()' },
 ];
+
+const DEFAULT_CURL_SVG = `<svg class="name-line" viewBox="0 0 200 12" preserveAspectRatio="none"><path d="M4,6 L60,6 C68,6 74,5 76,3 C78,1 82,2 82,4 C82,7 78,9 74,8 M196,6 L140,6 C132,6 126,5 124,3 C122,1 118,2 118,4 C118,7 122,9 126,8" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>`;
+const CARD_CURL_SVG = `<svg width="46" height="10" viewBox="0 0 46 10"><path d="M0,5 L34,5 C38,5 42,4 42,2 C42,0 38,0 37,2 C36,4 39,6 44,5" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
 const STORAGE_ORDER = 'sections_order_v1';
 const STORAGE_NAMES = 'couple_names_v1';
@@ -88,20 +90,15 @@ let names = { v: 'Владик', s: 'Сашенька' };
 let hiddenSections = JSON.parse(localStorage.getItem('hidden_sections') || '[]');
 let customTitles = JSON.parse(localStorage.getItem('custom_titles') || '{}');
 let localWishes = [], localNotes = [], localDates = [], localTimeline = [];
-let localMoods = JSON.parse(localStorage.getItem('app_moods') || '[]');
-let localTracks = JSON.parse(localStorage.getItem('app_tracks') || '[]');
-let localAchievements = JSON.parse(localStorage.getItem('app_achievements') || '[]');
-let wheelOptions = JSON.parse(localStorage.getItem('app_wheel') || '["Гулять", "Кино", "Дома", "Кафе"]');
 let currentTimeMode = 'together';
 
 let currentDetailType = null, currentDetailId = null;
-let idb = null, dbPhotos = []; 
+let idb = null, dbPhotos = [];
 
 let isMoveMode = false;
 let selectedCardIdForMenu = null;
 let currentBgCardId = null;
 
-// === ЛОГИКА ===
 function loadState() {
   try { order = JSON.parse(localStorage.getItem(STORAGE_ORDER)) || SECTIONS.map(s => s.id); } catch(e) { order = SECTIONS.map(s => s.id); }
   try { names = JSON.parse(localStorage.getItem(STORAGE_NAMES) || '{"v":"Владик","s":"Сашенька"}'); } catch(e) {}
@@ -117,27 +114,88 @@ setTimeout(() => { document.getElementById('login').style.display = 'none'; }, 1
 function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); document.getElementById('overlay').classList.toggle('show'); }
 function closeSidebar() { document.getElementById('sidebar').classList.remove('open'); document.getElementById('overlay').classList.remove('show'); }
 
-function openModal(id) { 
-  const el = document.getElementById(id);
-  el.style.display = 'block'; 
-  setTimeout(() => el.classList.add('open'), 10);
+function openModal(id) { const el = document.getElementById(id); el.style.display = 'block'; setTimeout(() => el.classList.add('open'), 10); }
+function closeModal(id) { const el = document.getElementById(id); el.classList.remove('open'); setTimeout(() => { el.style.display = 'none'; }, 400); }
+
+// === КАСТОМНЫЕ КАРТИНКИ ===
+function compressImage(file, maxWidth = 400) {
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
+    reader.onload = (event) => {
+      const img = new Image();
+      img.src = event.target.result;
+      img.onload = () => {
+        const elem = document.createElement('canvas');
+        const scaleFactor = maxWidth / img.width;
+        elem.width = maxWidth;
+        elem.height = img.height * scaleFactor;
+        const c = elem.getContext('2d');
+        c.drawImage(img, 0, 0, elem.width, elem.height);
+        resolve(elem.toDataURL('image/jpeg', 0.75));
+      };
+    };
+  });
 }
-function closeModal(id) { 
-  const el = document.getElementById(id);
-  el.classList.remove('open');
-  setTimeout(() => { el.style.display = 'none'; }, 400); 
+
+async function uploadCustomImage(event, target) {
+  const file = event.target.files[0];
+  if (!file) return;
+  let maxW = 600;
+  if (target === 'rabbit') maxW = 200;
+  if (target === 'curl') maxW = 400;
+  if (target === 'bg_main') maxW = 1000;
+  const base64 = await compressImage(file, maxW);
+  localStorage.setItem(`custom_${target}`, base64);
+  applyCustomImages();
+  if (target === 'curl') renderSections();
+  showToast('Картинка обновлена!');
+  playSound('pop');
+}
+
+function applyCustomImages() {
+  const rabbit = localStorage.getItem('custom_rabbit');
+  if (rabbit) {
+    document.getElementById('custom-rabbit-left').innerHTML = `<img src="${rabbit}">`;
+    document.getElementById('custom-rabbit-right').innerHTML = `<img src="${rabbit}">`;
+  }
+  const bgMain = localStorage.getItem('custom_bg_main');
+  if (bgMain) {
+    document.body.style.backgroundImage = `url(${bgMain})`;
+    document.body.style.backgroundSize = 'cover';
+    document.body.style.backgroundPosition = 'center';
+  } else {
+    document.body.style.backgroundImage = '';
+  }
+  const curlWrap = document.getElementById('nameLineWrap');
+  if (curlWrap) {
+    const curl = localStorage.getItem('custom_curl');
+    curlWrap.innerHTML = curl ? `<img src="${curl}" class="name-line-img">` : DEFAULT_CURL_SVG;
+  }
+}
+applyCustomImages();
+
+function removeMainBg() {
+  if (!localStorage.getItem('custom_bg_main')) { showToast('Фон не установлен'); return; }
+  if (!confirm('Убрать фон приложения?')) return;
+  localStorage.removeItem('custom_bg_main');
+  document.body.style.backgroundImage = '';
+  showToast('Фон убран');
+  playSound('pop');
 }
 
 // === РЕНДЕР СЕКЦИЙ ===
 function renderSections() {
   const wrap = document.getElementById('sections');
   wrap.innerHTML = '';
-  
+  const customCurl = localStorage.getItem('custom_curl');
+  const curlHtml = customCurl ? `<img src="${customCurl}" class="card-curl-img">` : CARD_CURL_SVG;
+
   order.forEach((id, idx) => {
     if (hiddenSections.includes(id)) return;
     const sec = SECTIONS.find(s => s.id === id);
     if (!sec) return;
-    
+
     const title = customTitles[id] || sec.title;
     const cardBg = localStorage.getItem(`card_bg_${id}`);
     let colorClass = 'color-mixed';
@@ -148,23 +206,20 @@ function renderSections() {
     card.className = `section-card ${colorClass} ${cardBg ? 'no-photo' : ''}`;
     card.setAttribute('data-id', id);
     card.setAttribute('data-action', sec.action);
-    
+
     card.innerHTML = `
-      <div class="card-slides">
-        <div class="card-slide empty" style="${cardBg ? `background-image: url(${cardBg});` : ''}"></div>
-      </div>
+      <div class="card-slides"><div class="card-slide empty" style="${cardBg ? `background-image:url(${cardBg});` : ''}"></div></div>
       <div class="card-top">
-        <div><div class="card-name" style="${cardBg ? 'color: white; text-shadow: 0 2px 5px rgba(0,0,0,0.8);' : ''}">${title}</div></div>
-        <div class="card-arrow-top" style="${cardBg ? 'color: white;' : ''}">→</div>
+        <div><div class="card-name" style="${cardBg ? 'color:#fff;text-shadow:0 2px 5px rgba(0,0,0,.8);' : ''}">${title}</div><div class="card-curl" style="${cardBg ? 'color:#fff;' : ''}">${curlHtml}</div></div>
+        <div class="card-arrow-top" style="${cardBg ? 'color:#fff;' : ''}">→</div>
       </div>
     `;
-    
     attachCardInteractions(card);
     wrap.appendChild(card);
   });
 }
 
-// === ВЗАИМОДЕЙСТВИЕ (ТАПЫ И ЗАЖАТИЯ) ===
+// === ВЗАИМОДЕЙСТВИЕ ===
 let startX, startY, longPressTimer;
 const contextMenu = document.getElementById('contextMenu');
 
@@ -172,30 +227,25 @@ function attachCardInteractions(card) {
   card.addEventListener('touchstart', (e) => {
     startX = e.touches[0].clientX;
     startY = e.touches[0].clientY;
-    
     if (isMoveMode) return;
-
     longPressTimer = setTimeout(() => {
       selectedCardIdForMenu = card.getAttribute('data-id');
       if (navigator.vibrate) navigator.vibrate(30);
       playSound('pop');
-      
+      const hasBg = !!localStorage.getItem(`card_bg_${selectedCardIdForMenu}`);
+      document.getElementById('cmRemoveBg').style.display = hasBg ? 'flex' : 'none';
       contextMenu.style.left = Math.min(startX, window.innerWidth - 200) + 'px';
       contextMenu.style.top = Math.min(startY, window.innerHeight - 250) + 'px';
       contextMenu.classList.add('show');
     }, 500);
   }, { passive: true });
 
-  card.addEventListener('touchmove', () => {
-    clearTimeout(longPressTimer);
-  });
-
+  card.addEventListener('touchmove', () => { clearTimeout(longPressTimer); });
   card.addEventListener('touchend', (e) => {
     clearTimeout(longPressTimer);
     const endX = e.changedTouches[0].clientX;
     const endY = e.changedTouches[0].clientY;
     const distance = Math.sqrt(Math.pow(endX - startX, 2) + Math.pow(endY - startY, 2));
-
     if (distance < 15 && !contextMenu.classList.contains('show') && !isMoveMode) {
       const action = card.getAttribute('data-action');
       if (action) eval(action);
@@ -209,53 +259,49 @@ document.addEventListener('touchstart', (e) => {
   }
 });
 
-// === ФУНКЦИИ МЕНЮ ===
 function ctxRename() {
   contextMenu.classList.remove('show');
   document.getElementById('renameInput').value = customTitles[selectedCardIdForMenu] || '';
   document.getElementById('renameSheet').classList.add('open');
 }
-
 function saveRename() {
   const val = document.getElementById('renameInput').value.trim();
-  if (val) {
-    customTitles[selectedCardIdForMenu] = val;
-    localStorage.setItem('custom_titles', JSON.stringify(customTitles));
-    renderSections();
-  }
+  if (val) { customTitles[selectedCardIdForMenu] = val; localStorage.setItem('custom_titles', JSON.stringify(customTitles)); renderSections(); }
   closeRenameSheet();
 }
-
-function closeRenameSheet() {
-  document.getElementById('renameSheet').classList.remove('open');
-}
+function closeRenameSheet() { document.getElementById('renameSheet').classList.remove('open'); }
 
 function ctxChangeBg() {
   contextMenu.classList.remove('show');
   currentBgCardId = selectedCardIdForMenu;
   document.getElementById('cardBgInput').click();
 }
-
 async function handleCardBgUpload(event) {
   const file = event.target.files[0];
   if (!file) return;
-  const base64 = await compressImage(file, 600);
+  const base64 = await compressImage(file, 700);
   localStorage.setItem(`card_bg_${currentBgCardId}`, base64);
   renderSections();
   showToast('Фон обновлен!');
+}
+
+function ctxRemoveBg() {
+  contextMenu.classList.remove('show');
+  if (!localStorage.getItem(`card_bg_${selectedCardIdForMenu}`)) { showToast('Фона нет'); return; }
+  if (!confirm('Убрать фон этого раздела?')) return;
+  localStorage.removeItem(`card_bg_${selectedCardIdForMenu}`);
+  renderSections();
+  showToast('Фон убран');
+  playSound('pop');
 }
 
 function ctxMove() {
   contextMenu.classList.remove('show');
   isMoveMode = true;
   document.getElementById('btnDoneMove').style.display = 'flex';
-  document.querySelectorAll('.section-card').forEach(c => {
-    c.style.cursor = 'grab';
-    makeDraggable(c);
-  });
+  document.querySelectorAll('.section-card').forEach(c => { c.style.cursor = 'grab'; makeDraggable(c); });
   showToast('Зажми и перетащи карточку');
 }
-
 function exitMoveMode() {
   isMoveMode = false;
   document.getElementById('btnDoneMove').style.display = 'none';
@@ -263,7 +309,6 @@ function exitMoveMode() {
   renderSections();
   showToast('Порядок сохранен');
 }
-
 function ctxHide() {
   contextMenu.classList.remove('show');
   if (!hiddenSections.includes(selectedCardIdForMenu)) {
@@ -273,13 +318,11 @@ function ctxHide() {
   }
 }
 
-// === DRAG AND DROP ===
 let draggedItem = null;
 function makeDraggable(item) {
   item.addEventListener('dragstart', () => { draggedItem = item; item.classList.add('dragging'); });
   item.addEventListener('dragend', () => { item.classList.remove('dragging'); draggedItem = null; saveNewOrder(); });
   item.setAttribute('draggable', 'true');
-  
   const container = document.getElementById('sections');
   container.addEventListener('dragover', (e) => {
     e.preventDefault();
@@ -289,17 +332,15 @@ function makeDraggable(item) {
     else container.insertBefore(draggedItem, afterElement);
   });
 }
-
 function getDragAfterElement(container, y) {
   const draggableElements = [...container.querySelectorAll('.section-card:not(.dragging)')];
   return draggableElements.reduce((closest, child) => {
     const box = child.getBoundingClientRect();
     const offset = y - box.top - box.height / 2;
-    if (offset < 0 && offset > closest.offset) return { offset: offset, element: child };
-    else return closest;
+    if (offset < 0 && offset > closest.offset) return { offset, element: child };
+    return closest;
   }, { offset: Number.NEGATIVE_INFINITY }).element;
 }
-
 function saveNewOrder() {
   const newOrder = [];
   document.querySelectorAll('.section-card').forEach(c => newOrder.push(c.getAttribute('data-id')));
@@ -308,7 +349,6 @@ function saveNewOrder() {
   localStorage.setItem(STORAGE_ORDER, JSON.stringify(order));
 }
 
-// === НАСТРОЙКИ ТЕМ ===
 function setTheme(mode) {
   if (mode === 'auto') {
     const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -319,13 +359,11 @@ function setTheme(mode) {
   localStorage.setItem('app_theme', mode);
   playSound('pop');
 }
-
 function setColorTheme(color) {
   document.body.setAttribute('data-color', color);
   localStorage.setItem('app_color', color);
   playSound('pop');
 }
-
 function loadAppearance() {
   const theme = localStorage.getItem('app_theme') || 'light';
   const color = localStorage.getItem('app_color') || 'rose';
@@ -333,50 +371,6 @@ function loadAppearance() {
   document.body.setAttribute('data-color', color);
 }
 loadAppearance();
-
-function compressImage(file, maxWidth = 400) {
-  return new Promise((resolve) => {
-    const reader = new FileReader();
-    reader.readAsDataURL(file);
-    reader.onload = (event) => {
-      const img = new Image();
-      img.src = event.target.result;
-      img.onload = () => {
-        const elem = document.createElement('canvas');
-        const scaleFactor = maxWidth / img.width;
-        elem.width = maxWidth;
-        elem.height = img.height * scaleFactor;
-        const ctx = elem.getContext('2d');
-        ctx.drawImage(img, 0, 0, elem.width, elem.height);
-        resolve(elem.toDataURL('image/jpeg', 0.7));
-      };
-    };
-  });
-}
-
-async function uploadCustomImage(event, target) {
-  const file = event.target.files[0];
-  if (!file) return;
-  const base64 = await compressImage(file);
-  localStorage.setItem(`custom_${target}`, base64);
-  applyCustomImages();
-  showToast('Картинка обновлена!');
-}
-
-function applyCustomImages() {
-  const rabbit = localStorage.getItem('custom_rabbit');
-  if (rabbit) {
-    document.getElementById('custom-rabbit-left').innerHTML = `<img src="${rabbit}" style="height:24px; width:24px; object-fit:contain;">`;
-    document.getElementById('custom-rabbit-right').innerHTML = `<img src="${rabbit}" style="height:24px; width:24px; object-fit:contain;">`;
-  }
-  const bgMain = localStorage.getItem('custom_bg_main');
-  if (bgMain) {
-    document.body.style.backgroundImage = `url(${bgMain})`;
-    document.body.style.backgroundSize = 'cover';
-    document.body.style.backgroundPosition = 'center';
-  }
-}
-applyCustomImages();
 
 // === ВРЕМЯ ===
 const startTogether = new Date('2025-12-05T04:45:00');
@@ -405,19 +399,21 @@ function updateCounter(selector, startDate) {
 function tick() { updateCounter('.counter-box.together', startTogether); updateCounter('.counter-box.friends', startFriends); }
 tick(); setInterval(tick, 1000);
 
-function openTimeModal(mode) { 
+function openTimeModal(mode) {
   currentTimeMode = mode;
-  openModal('timeModal'); 
+  openModal('timeModal');
   switchTimeTab(mode);
   initParticles(mode === 'together' ? 'snow' : 'leaf');
 }
 function closeTimeModal() { closeModal('timeModal'); initParticles('heart'); }
+
 function switchTimeTab(mode) {
   currentTimeMode = mode;
   document.getElementById('tab-together').classList.toggle('active', mode === 'together');
   document.getElementById('tab-friends').classList.toggle('active', mode === 'friends');
   updateTimeModal();
 }
+
 function updateTimeModal() {
   const start = currentTimeMode === 'together' ? startTogether : startFriends;
   const now = new Date(); let diff = now - start; if (diff < 0) diff = 0;
@@ -425,31 +421,55 @@ function updateTimeModal() {
   document.getElementById('timeModalTitle').innerHTML = currentTimeMode === 'friends' ? 'Наша <span class="accent">дружба</span>' : 'Наше <span class="accent">время</span>';
   document.getElementById('modal-day-num').textContent = days;
   document.getElementById('modal-day-lbl').textContent = (currentTimeMode === 'together' ? 'день вместе' : 'день дружбы');
-  
+
   const bg = localStorage.getItem(`bg_${currentTimeMode}`);
-  if (bg) document.getElementById('timeBgWrapper').style.backgroundImage = `url(${bg})`;
-  else document.getElementById('timeBgWrapper').style.backgroundImage = 'none';
-  
+  const modal = document.getElementById('timeModal');
+  if (bg) {
+    modal.classList.add('has-bg');
+    document.getElementById('timeBgWrapper').style.backgroundImage = `url(${bg})`;
+  } else {
+    modal.classList.remove('has-bg');
+    document.getElementById('timeBgWrapper').style.backgroundImage = '';
+  }
+  document.getElementById('overlayBlock').style.display = bg ? 'block' : 'none';
   const overlayVal = localStorage.getItem('bg_overlay') || 40;
   document.getElementById('bgOverlaySlider').value = overlayVal;
   updateBgOverlay(overlayVal);
-  
+
   const s = getSeasonsCount(start, now);
   document.getElementById('season-winter').textContent = s.winter;
   document.getElementById('season-spring').textContent = s.spring;
   document.getElementById('season-summer').textContent = s.summer;
   document.getElementById('season-autumn').textContent = s.autumn;
 }
-function openTimeBgUpload() { document.getElementById('timeBgInput').click(); }
+
+function toggleTimeMenu() { document.getElementById('timeDotsMenu').classList.toggle('show'); }
+
+function openTimeBgUpload() {
+  document.getElementById('timeDotsMenu').classList.remove('show');
+  document.getElementById('timeBgInput').click();
+}
 async function handleTimeBgUpload(event) {
   const file = event.target.files[0];
   if (!file) return;
-  const base64 = await compressImage(file, 800);
+  const base64 = await compressImage(file, 900);
   localStorage.setItem(`bg_${currentTimeMode}`, base64);
   updateTimeModal();
   showToast('Фон обновлен!');
 }
-function updateBgOverlay(val) { document.getElementById('timeOverlay').style.opacity = val / 100; localStorage.setItem('bg_overlay', val); }
+function removeTimeBg() {
+  document.getElementById('timeDotsMenu').classList.remove('show');
+  if (!localStorage.getItem(`bg_${currentTimeMode}`)) { showToast('Фона нет'); return; }
+  if (!confirm('Убрать фон из окна времени?')) return;
+  localStorage.removeItem(`bg_${currentTimeMode}`);
+  updateTimeModal();
+  showToast('Фон убран');
+  playSound('pop');
+}
+function updateBgOverlay(val) {
+  document.getElementById('timeOverlay').style.opacity = val / 100;
+  localStorage.setItem('bg_overlay', val);
+}
 function getSeasonsCount(start, now) {
   const sets = { winter: new Set(), spring: new Set(), summer: new Set(), autumn: new Set() };
   let d = new Date(start.getFullYear(), start.getMonth(), 1); const end = new Date(now.getFullYear(), now.getMonth(), 1);
@@ -462,7 +482,7 @@ function getSeasonsCount(start, now) {
   return { winter: sets.winter.size, spring: sets.spring.size, summer: sets.summer.size, autumn: sets.autumn.size };
 }
 
-// === РАЗДЕЛЫ И ОСТАЛЬНОЕ ===
+// === СКУЧАЮ ===
 let missData = { v: 0, s: 0 };
 function addMiss(who) {
   missData[who]++;
@@ -475,7 +495,20 @@ function addMiss(who) {
   showToast(`${who === 'v' ? names.v : names.s} скучает по тебе ❤️`);
 }
 
-// === БАЗА ФОТО ===
+// === ЛАПКИ ===
+(function initTrail() {
+  const wrap = document.getElementById('trail');
+  const PAW_SVG = `<svg width="22" height="22" viewBox="0 0 22 22" fill="currentColor"><ellipse cx="11" cy="15" rx="5" ry="4.2"/><ellipse cx="5.5" cy="9" rx="2" ry="2.6"/><ellipse cx="16.5" cy="9" rx="2" ry="2.6"/><ellipse cx="8.5" cy="5.5" rx="1.7" ry="2.2"/><ellipse cx="13.5" cy="5.5" rx="1.7" ry="2.2"/></svg>`;
+  let toggle = 0;
+  document.addEventListener('touchstart', (e) => {
+    const p = document.createElement('div'); p.className = 'trail-paw';
+    p.style.color = toggle % 2 === 0 ? '#E8457F' : '#3B82F6'; toggle++;
+    p.style.left = e.touches[0].clientX + 'px'; p.style.top = e.touches[0].clientY + 'px';
+    p.innerHTML = PAW_SVG; wrap.appendChild(p); setTimeout(() => p.remove(), 1300);
+  }, { passive: true });
+})();
+
+// === ГАЛЕРЕЯ ===
 function initGalleryDB() {
   if (!window.indexedDB) return;
   const request = indexedDB.open('GalleryDB', 1);
@@ -488,7 +521,7 @@ function loadPhotosFromDB() {
   const req = tx.objectStore('photos').getAll();
   req.onsuccess = () => {
     dbPhotos.forEach(p => URL.revokeObjectURL(p.url));
-    dbPhotos = req.result.map(item => ({ id: item.id, url: URL.createObjectURL(item.file), folder: item.folder || 'all' }));
+    dbPhotos = req.result.map(item => ({ id: item.id, url: URL.createObjectURL(item.file) }));
     renderGallery();
   };
 }
@@ -497,19 +530,9 @@ function handleUpload(event) {
   if (!files || files.length === 0 || !idb) return;
   const tx = idb.transaction('photos', 'readwrite');
   const store = tx.objectStore('photos');
-  for (let i = 0; i < files.length; i++) { store.add({ file: files[i], folder: 'all' }); }
+  for (let i = 0; i < files.length; i++) store.add({ file: files[i] });
   tx.oncomplete = () => { loadPhotosFromDB(); playSound('pop'); };
 }
-function deletePhoto(id, e) {
-  e.stopPropagation();
-  if (!idb) return;
-  if (confirm('Удалить это фото?')) {
-    const tx = idb.transaction('photos', 'readwrite');
-    tx.objectStore('photos').delete(id);
-    tx.oncomplete = () => loadPhotosFromDB();
-  }
-}
-
 function openGallery() { openModal('galleryModal'); renderGallery(); }
 function closeGallery() { closeModal('galleryModal'); }
 function renderGallery() {
@@ -531,13 +554,13 @@ function openLightbox(url) {
 }
 function closeLightbox() { document.getElementById('lightbox').classList.remove('open'); }
 
-// Записки
+// === ЗАПИСКИ ===
 function openNotes() { openModal('notesModal'); renderNotes(); }
 function closeNotes() { closeModal('notesModal'); }
 function sendNote() {
   const text = document.getElementById('noteText').value.trim();
   if (!text) return;
-  localNotes.unshift({ id: Date.now(), text: text, notes: '' });
+  localNotes.unshift({ id: Date.now(), text, notes: '' });
   localStorage.setItem(STORAGE_LOCAL_NOTES, JSON.stringify(localNotes));
   document.getElementById('noteText').value = '';
   renderNotes(); playSound('pop');
@@ -547,13 +570,13 @@ function renderNotes() {
   grid.innerHTML = localNotes.length ? localNotes.map(n => `<div class="note-item" onclick="openDetail('note', ${n.id})">${n.text}</div>`).join('') : '<div class="gallery-empty">Пусто...</div>';
 }
 
-// Желания
+// === ЖЕЛАНИЯ ===
 function openWishes() { openModal('wishesModal'); renderWishes(); }
 function closeWishes() { closeModal('wishesModal'); }
 function addWish() {
   const text = document.getElementById('wishText').value.trim();
   if (!text) return;
-  localWishes.push({ id: Date.now(), text: text, is_done: false, notes: '' });
+  localWishes.push({ id: Date.now(), text, is_done: false, notes: '' });
   localStorage.setItem(STORAGE_LOCAL_WISHES, JSON.stringify(localWishes));
   document.getElementById('wishText').value = '';
   renderWishes(); playSound('pop');
@@ -561,16 +584,20 @@ function addWish() {
 function renderWishes() {
   const list = document.getElementById('wishesList');
   list.innerHTML = localWishes.length ? localWishes.map(w => `<div class="wish-item ${w.is_done ? 'done' : ''}" onclick="openDetail('wish', ${w.id})">${w.text}</div>`).join('') : '<div class="gallery-empty">Пусто...</div>';
+  const done = localWishes.filter(w => w.is_done).length;
+  const pct = localWishes.length ? Math.round((done / localWishes.length) * 100) : 0;
+  document.getElementById('wishes-progress-fill').style.width = pct + '%';
+  document.getElementById('wishes-progress-pct').textContent = pct + '%';
 }
 
-// Даты
+// === ДАТЫ ===
 function openDates() { openModal('datesModal'); renderDates(); }
 function closeDates() { closeModal('datesModal'); }
 function addDate() {
   const title = document.getElementById('dateTitle').value.trim();
   const dateVal = document.getElementById('dateValue').value;
   if (!title || !dateVal) return;
-  localDates.push({ id: Date.now(), title: title, date_value: new Date(dateVal).toISOString(), notes: '' });
+  localDates.push({ id: Date.now(), title, date_value: new Date(dateVal).toISOString(), notes: '' });
   localStorage.setItem(STORAGE_LOCAL_DATES, JSON.stringify(localDates));
   renderDates(); playSound('pop');
 }
@@ -579,7 +606,7 @@ function renderDates() {
   list.innerHTML = localDates.length ? localDates.map(d => `<div class="date-item" onclick="openDetail('date', ${d.id})">${d.title}</div>`).join('') : '<div class="gallery-empty">Нет дат.</div>';
 }
 
-// Детали
+// === ДЕТАЛИ ===
 function openDetail(type, id) {
   currentDetailType = type; currentDetailId = id;
   let item, title, body, notes;
@@ -607,7 +634,7 @@ function deleteDetailItem() {
   closeDetail();
 }
 
-// Остальные модалки (заглушки для работоспособности)
+// === ЗАГЛУШКИ ===
 function openMoods() { openModal('moodsModal'); }
 function closeMoods() { closeModal('moodsModal'); }
 function openMusic() { openModal('musicModal'); }
@@ -620,6 +647,13 @@ function openTimeline() { openModal('timelineModal'); }
 function closeTimeline() { closeModal('timelineModal'); }
 function openSettings() { openModal('settingsModal'); }
 function closeSettings() { closeModal('settingsModal'); }
+
+// Закрытие меню ⋮ при клике вне
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.time-modal-actions')) {
+    document.getElementById('timeDotsMenu').classList.remove('show');
+  }
+});
 
 // Инициализация
 initGalleryDB();
