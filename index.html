@@ -59,7 +59,7 @@
   <div class="hero">
     <div class="names-wrap">
       <div class="names"><span id="hero-name-v">Владик</span> <span class="amp">&</span> <span id="hero-name-s">Сашенька</span></div>
-      <svg class="name-line" viewBox="0 0 200 12" preserveAspectRatio="none"><path d="M4,6 L60,6 C68,6 74,5 76,3 C78,1 82,2 82,4 C82,7 78,9 74,8 M196,6 L140,6 C132,6 126,5 124,3 C122,1 118,2 118,4 C118,7 122,9 126,8" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+      <div class="name-line-wrap" id="nameLineWrap"></div>
     </div>
     <div class="names-sub">наши зайчики</div>
 
@@ -89,6 +89,7 @@
 <div id="contextMenu" class="context-menu">
   <div class="cm-option" onclick="ctxRename()"><span>✏️</span> Переименовать</div>
   <div class="cm-option" onclick="ctxChangeBg()"><span>🖼</span> Сменить фон</div>
+  <div class="cm-option" id="cmRemoveBg" onclick="ctxRemoveBg()"><span>🗑</span> Убрать фон</div>
   <div class="cm-option" onclick="ctxMove()"><span>↕️</span> Переместить</div>
   <div class="cm-option" onclick="ctxHide()"><span>👁</span> Скрыть</div>
 </div>
@@ -195,7 +196,14 @@
   <div class="settings-block">
     <div class="settings-block-title">Кастомизация</div>
     <div class="custom-upload-row"><span>Кролики</span><input type="file" accept="image/*" onchange="uploadCustomImage(event,'rabbit')"></div>
-    <div class="custom-upload-row"><span>Фон приложения</span><input type="file" accept="image/*" onchange="uploadCustomImage(event,'bg_main')"></div>
+    <div class="custom-upload-row">
+      <span>Фон приложения</span>
+      <div class="upload-controls">
+        <input type="file" accept="image/*" onchange="uploadCustomImage(event,'bg_main')">
+        <button class="remove-bg-btn" onclick="removeMainBg()" title="Убрать фон">🗑</button>
+      </div>
+    </div>
+    <div class="custom-upload-row"><span>Завитушка под именами</span><input type="file" accept="image/*" onchange="uploadCustomImage(event,'curl')"></div>
   </div>
   <button class="settings-logout-btn" onclick="closeSettings()">Вернуться на главную</button>
 </div>
@@ -214,26 +222,30 @@
 
 <div id="timeModal" class="fullscreen-modal time-modal-custom-bg">
   <div class="time-bg-wrapper" id="timeBgWrapper"><div class="time-overlay" id="timeOverlay"></div></div>
-  <div class="time-modal-header" style="position:relative;z-index:10;padding-top:10px;">
-    <div class="time-modal-title" id="timeModalTitle" style="color:#fff;text-shadow:0 2px 5px rgba(0,0,0,.5);">Наше <span class="accent">время</span></div>
-    <div style="display:flex;gap:10px;">
-      <button class="time-modal-close" onclick="openTimeBgUpload()" style="background:rgba(255,255,255,.2);color:#fff;border:none;font-size:18px;">⋮</button>
-      <button class="time-modal-close" onclick="closeTimeModal()" style="background:rgba(255,255,255,.2);color:#fff;border:none;">✕</button>
+  <div class="time-modal-header">
+    <div class="time-modal-title" id="timeModalTitle">Наше <span class="accent">время</span></div>
+    <div class="time-modal-actions">
+      <button class="time-modal-close" onclick="toggleTimeMenu()">⋮</button>
+      <button class="time-modal-close" onclick="closeTimeModal()">✕</button>
+      <div class="time-dots-menu" id="timeDotsMenu">
+        <div class="tdm-option" onclick="openTimeBgUpload()"><span>🖼</span> Загрузить фото</div>
+        <div class="tdm-option" id="tdmRemove" onclick="removeTimeBg()"><span>🗑</span> Убрать фон</div>
+      </div>
     </div>
   </div>
-  <div class="time-tabs" style="position:relative;z-index:10;">
+  <div class="time-tabs">
     <button class="time-tab active" id="tab-together" onclick="switchTimeTab('together')">Вместе</button>
     <button class="time-tab" id="tab-friends" onclick="switchTimeTab('friends')">Дружба</button>
   </div>
-  <div style="position:relative;z-index:10;">
-    <div class="time-block glass-panel"><span class="day-num" id="modal-day-num">0</span><div class="day-lbl" style="color:#fff;">день вместе</div></div>
+  <div class="time-modal-body">
+    <div class="time-block glass-panel"><span class="day-num" id="modal-day-num">0</span><div class="day-lbl" id="modal-day-lbl">день вместе</div></div>
     <div class="time-block glass-panel">
-      <div class="time-block-title" style="color:#fff;">К 1000 дням</div>
-      <div class="progress-info" style="color:#fff;"><span>пройдено</span><span><strong id="modal-progress-pct" style="color:#fff;">0%</strong></span></div>
+      <div class="time-block-title">К 1000 дням</div>
+      <div class="progress-info"><span>пройдено</span><span><strong id="modal-progress-pct">0%</strong></span></div>
       <div class="progress-bar"><div class="progress-fill" id="modal-progress-fill"></div></div>
     </div>
     <div class="time-block glass-panel">
-      <div class="time-block-title" style="color:#fff;">Сезоны вместе</div>
+      <div class="time-block-title">Сезоны вместе</div>
       <div class="seasons-grid">
         <div class="season-item season-winter"><span class="season-emoji">❄</span><div class="season-cnt" id="season-winter">0</div></div>
         <div class="season-item season-spring"><span class="season-emoji">🌸</span><div class="season-cnt" id="season-spring">0</div></div>
@@ -241,8 +253,8 @@
         <div class="season-item season-autumn"><span class="season-emoji">🍂</span><div class="season-cnt" id="season-autumn">0</div></div>
       </div>
     </div>
-    <div class="time-block glass-panel">
-      <div class="time-block-title" style="color:#fff;">Затемнение фона</div>
+    <div class="time-block glass-panel" id="overlayBlock">
+      <div class="time-block-title">Затемнение фона</div>
       <input type="range" id="bgOverlaySlider" min="0" max="90" value="40" style="width:100%;" oninput="updateBgOverlay(this.value)">
     </div>
   </div>
@@ -251,4 +263,4 @@
 
 <script src="app.js"></script>
 </body>
-</html>
+  </html>
