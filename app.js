@@ -203,8 +203,6 @@ function renderNames() {
   document.getElementById('hero-name-s').textContent = names.s;
   document.getElementById('miss-name-v').textContent = names.v;
   document.getElementById('miss-name-s').textContent = names.s;
-  document.getElementById('name-vlad').textContent = names.v;
-  document.getElementById('name-sasha').textContent = names.s;
 }
 function renderMiss() {
   document.getElementById('miss-v').textContent = missData.v;
@@ -568,7 +566,6 @@ function renderRoundDates() {
   list.innerHTML = MILESTONES.map(m => {
     const passed = totalDays >= m;
     const isCurrent = m === milestone;
-    const dt = new Date(start.getTime() + m * 86400000);
     const days = m - totalDays;
     return `<div class="rd-mile ${passed ? 'passed' : ''} ${isCurrent ? 'current' : ''}">
       <span>${m} дней</span>
@@ -592,8 +589,8 @@ function renderCalendar() {
 
   const firstDay = new Date(year, month, 1);
   const lastDay = new Date(year, month + 1, 0).getDate();
-  let offset = firstDay.getDay(); // 0=Вс
-  offset = (offset + 6) % 7; // Пн=0
+  let offset = firstDay.getDay();
+  offset = (offset + 6) % 7;
 
   for (let i = 0; i < offset; i++) {
     const e = document.createElement('div'); e.className = 'cal-day empty'; grid.appendChild(e);
@@ -838,7 +835,9 @@ function secretBunny() { showToast('🐰 Секретный зайчик пер�
 })();
 
 document.addEventListener('click', (e) => {
-  if (!e.target.closest('.time-modal-actions')) document.getElementById('timeDotsMenu').classList.remove('show');
+  if (!e.target.classList.contains('time-modal-actions') && !e.target.closest('.time-modal-actions')) {
+    const m = document.getElementById('timeDotsMenu'); if (m) m.classList.remove('show');
+  }
 });
 
 // ===== INIT =====
