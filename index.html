@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Наши зайчики</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Inter:wght@300;400;500;600&family=Caveat:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -15,7 +15,7 @@
 <div id="trail"></div>
 <div id="toastContainer"></div>
 
-<div id="login" style="display: none;">
+<div id="login" style="display:none">
   <div class="login-card">
     <div class="top-mark">Est. 2025</div>
     <div class="title">I <span class="accent">love</span> you</div>
@@ -30,12 +30,10 @@
 <header id="topHeader">
   <button class="icon-btn" onclick="toggleSidebar()">☰</button>
   <div class="logo-small" onclick="secretBunny()">
-    <span id="custom-rabbit-left">🐰</span> 
-    В <span class="heart">♥</span> С 
-    <span id="custom-rabbit-right">🐰</span>
+    <span id="custom-rabbit-left">🐰</span> В <span class="heart">♥</span> С <span id="custom-rabbit-right">🐰</span>
   </div>
   <button class="icon-btn" onclick="openSettings()">✦</button>
-  <button id="btnDoneMove" class="icon-btn" style="display:none;background:var(--rose);color:#fff;" onclick="exitMoveMode()">Готово</button>
+  <button id="btnDoneMove" class="icon-btn" style="display:none;background:var(--rose);color:#fff" onclick="exitMoveMode()">Готово</button>
 </header>
 
 <aside id="sidebar">
@@ -59,11 +57,11 @@
   <div class="hero">
     <div class="names-wrap">
       <div class="names"><span id="hero-name-v">Владик</span> <span class="amp">&</span> <span id="hero-name-s">Сашенька</span></div>
-      <div class="name-line-wrap" id="nameLineWrap"></div>
+      <svg class="name-line" viewBox="0 0 200 12" preserveAspectRatio="none"><path d="M4,6 L60,6 C68,6 74,5 76,3 C78,1 82,2 82,4 C82,7 78,9 74,8 M196,6 L140,6 C132,6 126,5 124,3 C122,1 118,2 118,4 C118,7 122,9 126,8" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
     </div>
     <div class="names-sub">наши зайчики</div>
 
-    <div class="miss" style="position:relative;z-index:15;">
+    <div class="miss" style="position:relative;z-index:15">
       <button class="miss-btn miss-left" onclick="addMiss('v')"><span id="miss-name-v">Владик</span> <span class="miss-cnt" id="miss-v">0</span></button>
       <div class="miss-mid"><span class="miss-mid-heart">♥</span><span class="miss-mid-lbl">скучаю</span></div>
       <button class="miss-btn miss-right" onclick="addMiss('s')"><span class="miss-cnt" id="miss-s">0</span> <span id="miss-name-s">Сашенька</span></button>
@@ -102,23 +100,18 @@
     <h2>Новое название</h2>
     <input type="text" id="renameInput" placeholder="Введите название...">
     <button class="settings-sync-btn" onclick="saveRename()">Сохранить</button>
-    <button class="settings-sync-btn" onclick="closeRenameSheet()" style="background:transparent;color:var(--ink-soft);border:1px solid rgba(0,0,0,.1);margin-top:10px;">Отмена</button>
+    <button class="settings-sync-btn" onclick="closeRenameSheet()" style="background:transparent;color:var(--ink-soft);border:1px solid rgba(0,0,0,.1);margin-top:10px">Отмена</button>
   </div>
 </div>
 
 <div id="galleryModal" class="fullscreen-modal">
   <div class="modal-drag-handle"></div>
   <div class="settings-header"><div class="settings-title">Наша галерея</div><button class="time-modal-close" onclick="closeGallery()">✕</button></div>
-  <div class="gallery-controls">
-    <div class="file-upload-wrapper"><div class="file-upload-button">+ Добавить фото</div><input type="file" id="galleryUpload" accept="image/*" multiple onchange="handleUpload(event)" class="file-upload-input"></div>
-  </div>
+  <div class="gallery-controls"><div class="file-upload-wrapper"><div class="file-upload-button">+ Добавить фото</div><input type="file" id="galleryUpload" accept="image/*" multiple onchange="handleUpload(event)" class="file-upload-input"></div></div>
   <div class="gallery-grid" id="galleryGrid"></div>
 </div>
 
-<div id="lightbox" class="lightbox">
-  <div class="lightbox-close" onclick="closeLightbox()">✕</div>
-  <div class="lightbox-scroll" id="lightboxScroll"></div>
-</div>
+<div id="lightbox" class="lightbox"><div class="lightbox-close" onclick="closeLightbox()">✕</div><div class="lightbox-scroll" id="lightboxScroll"></div></div>
 
 <div id="notesModal" class="fullscreen-modal">
   <div class="modal-drag-handle"></div>
@@ -140,7 +133,7 @@
   <div class="settings-header"><div class="settings-title">Наши даты</div><button class="time-modal-close" onclick="closeDates()">✕</button></div>
   <div class="date-composer">
     <input type="text" id="dateTitle" placeholder="Название (например, Годовщина)">
-    <div style="display:flex;gap:10px;margin-bottom:10px;"><input type="date" id="dateValue" style="flex:1"><select id="dateType" style="flex:1"><option value="anniversary">Годовщина</option><option value="birthday">День рождения</option></select></div>
+    <div style="display:flex;gap:10px;margin-bottom:10px"><input type="date" id="dateValue" style="flex:1"><select id="dateType" style="flex:1"><option value="anniversary">Годовщина</option><option value="birthday">День рождения</option></select></div>
     <button class="settings-sync-btn" onclick="addDate()">Сохранить дату</button>
   </div>
   <div id="datesList" class="dates-list"></div>
@@ -153,25 +146,10 @@
   <div class="mood-grid" id="mood-grid"></div>
 </div>
 
-<div id="musicModal" class="fullscreen-modal">
-  <div class="modal-drag-handle"></div>
-  <div class="settings-header"><div class="settings-title">Наша музыка</div><button class="time-modal-close" onclick="closeMusic()">✕</button></div>
-</div>
-
-<div id="wheelModal" class="fullscreen-modal">
-  <div class="modal-drag-handle"></div>
-  <div class="settings-header"><div class="settings-title">Колесо решений</div><button class="time-modal-close" onclick="closeWheel()">✕</button></div>
-</div>
-
-<div id="achieveModal" class="fullscreen-modal">
-  <div class="modal-drag-handle"></div>
-  <div class="settings-header"><div class="settings-title">Наши достижения</div><button class="time-modal-close" onclick="closeAchievements()">✕</button></div>
-</div>
-
-<div id="timelineModal" class="fullscreen-modal">
-  <div class="modal-drag-handle"></div>
-  <div class="settings-header"><div class="settings-title">Наши воспоминания</div><button class="time-modal-close" onclick="closeTimeline()">✕</button></div>
-</div>
+<div id="musicModal" class="fullscreen-modal"><div class="modal-drag-handle"></div><div class="settings-header"><div class="settings-title">Наша музыка</div><button class="time-modal-close" onclick="closeMusic()">✕</button></div></div>
+<div id="wheelModal" class="fullscreen-modal"><div class="modal-drag-handle"></div><div class="settings-header"><div class="settings-title">Колесо решений</div><button class="time-modal-close" onclick="closeWheel()">✕</button></div></div>
+<div id="achieveModal" class="fullscreen-modal"><div class="modal-drag-handle"></div><div class="settings-header"><div class="settings-title">Наши достижения</div><button class="time-modal-close" onclick="closeAchievements()">✕</button></div></div>
+<div id="timelineModal" class="fullscreen-modal"><div class="modal-drag-handle"></div><div class="settings-header"><div class="settings-title">Наши воспоминания</div><button class="time-modal-close" onclick="closeTimeline()">✕</button></div></div>
 
 <div id="settingsModal" class="fullscreen-modal">
   <div class="modal-drag-handle"></div>
@@ -195,15 +173,22 @@
   </div>
   <div class="settings-block">
     <div class="settings-block-title">Кастомизация</div>
-    <div class="custom-upload-row"><span>Кролики</span><input type="file" accept="image/*" onchange="uploadCustomImage(event,'rabbit')"></div>
+    <div class="custom-upload-row">
+      <span>Кролики</span>
+      <input type="file" accept="image/*" onchange="uploadCustomImage(event,'rabbit')">
+    </div>
     <div class="custom-upload-row">
       <span>Фон приложения</span>
       <div class="upload-controls">
         <input type="file" accept="image/*" onchange="uploadCustomImage(event,'bg_main')">
-        <button class="remove-bg-btn" onclick="removeMainBg()" title="Убрать фон">🗑</button>
+        <button class="remove-bg-btn" onclick="removeMainBg()">🗑</button>
       </div>
     </div>
-    <div class="custom-upload-row"><span>Завитушка под именами</span><input type="file" accept="image/*" onchange="uploadCustomImage(event,'curl')"></div>
+  </div>
+  <div class="settings-block">
+    <div class="settings-block-title">Даты и праздники</div>
+    <div class="date-config-list" id="dateConfigList"></div>
+    <button class="settings-sync-btn" onclick="addCustomEvent()" style="background:var(--blue);margin-top:10px">+ Добавить событие</button>
   </div>
   <button class="settings-logout-btn" onclick="closeSettings()">Вернуться на главную</button>
 </div>
@@ -212,11 +197,11 @@
   <div class="sheet-handle"></div>
   <div class="sheet-content">
     <h2 id="detail-title">Детали</h2>
-    <div id="detail-body" style="margin-bottom:20px;font-family:var(--font-serif);font-size:24px;font-weight:600;"></div>
+    <div id="detail-body" style="margin-bottom:20px;font-family:var(--font-serif);font-size:24px;font-weight:600"></div>
     <textarea id="detail-notes" placeholder="Добавить пометку или описание..."></textarea>
     <button class="settings-sync-btn" onclick="saveDetails()">Сохранить изменения</button>
-    <button class="settings-sync-btn" onclick="deleteDetailItem()" style="background:transparent;color:var(--rose);border:1px solid var(--rose);margin-top:10px;">Удалить</button>
-    <button class="settings-sync-btn" onclick="closeDetail()" style="background:transparent;color:var(--ink-soft);border:1px solid rgba(0,0,0,.1);margin-top:10px;">Закрыть</button>
+    <button class="settings-sync-btn" onclick="deleteDetailItem()" style="background:transparent;color:var(--rose);border:1px solid var(--rose);margin-top:10px">Удалить</button>
+    <button class="settings-sync-btn" onclick="closeDetail()" style="background:transparent;color:var(--ink-soft);border:1px solid rgba(0,0,0,.1);margin-top:10px">Закрыть</button>
   </div>
 </div>
 
@@ -238,29 +223,106 @@
     <button class="time-tab" id="tab-friends" onclick="switchTimeTab('friends')">Дружба</button>
   </div>
   <div class="time-modal-body">
-    <div class="time-block glass-panel"><span class="day-num" id="modal-day-num">0</span><div class="day-lbl" id="modal-day-lbl">день вместе</div></div>
     <div class="time-block glass-panel">
-      <div class="time-block-title">К 1000 дням</div>
-      <div class="progress-info"><span>пройдено</span><span><strong id="modal-progress-pct">0%</strong></span></div>
-      <div class="progress-bar"><div class="progress-fill" id="modal-progress-fill"></div></div>
+      <span class="day-num" id="modal-day-num">0</span>
+      <div class="day-lbl" id="modal-day-lbl">день вместе</div>
+      <div class="time-precise" id="time-precise">0 лет · 0 мес · 0 дн · 00:00:00</div>
     </div>
+
+    <div class="time-block glass-panel milestone-card" onclick="openRoundDates()">
+      <div class="milestone-head">
+        <div>
+          <div class="time-block-title" style="margin-bottom:4px">Следующая цель</div>
+          <div class="milestone-title" id="milestone-title">До 500 дней</div>
+        </div>
+        <div class="milestone-days"><span id="milestone-days">0</span><small>дн.</small></div>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="milestone-fill"></div></div>
+      <div class="milestone-hint">нажми, чтобы открыть подробности →</div>
+    </div>
+
     <div class="time-block glass-panel">
-      <div class="time-block-title">Сезоны вместе</div>
+      <div class="time-block-title">До следующей годовщины</div>
+      <div class="anniv-row">
+        <span class="anniv-num" id="modal-anniv-num">0</span>
+        <span class="anniv-lbl" id="modal-anniv-lbl">дней</span>
+      </div>
+    </div>
+
+    <div class="time-block glass-panel">
+      <div class="time-block-title">Ближайшие события</div>
+      <div id="upcoming-list" class="upcoming-list"></div>
+    </div>
+
+    <div class="time-block glass-panel">
+      <div class="time-block-title">Сезоны</div>
       <div class="seasons-grid">
         <div class="season-item season-winter"><span class="season-emoji">❄</span><div class="season-cnt" id="season-winter">0</div></div>
         <div class="season-item season-spring"><span class="season-emoji">🌸</span><div class="season-cnt" id="season-spring">0</div></div>
         <div class="season-item season-summer"><span class="season-emoji">☀</span><div class="season-cnt" id="season-summer">0</div></div>
         <div class="season-item season-autumn"><span class="season-emoji">🍂</span><div class="season-cnt" id="season-autumn">0</div></div>
       </div>
+      <div class="season-now" id="season-now">—</div>
     </div>
+
+    <div class="time-block glass-panel">
+      <div class="time-block-title">Это целых</div>
+      <div class="equiv-row"><span class="equiv-num" id="equiv-days">0</span><span class="equiv-lbl">дней</span></div>
+      <div class="equiv-row"><span class="equiv-num" id="equiv-weeks">0</span><span class="equiv-lbl">недель</span></div>
+      <div class="equiv-row"><span class="equiv-num" id="equiv-hours">0</span><span class="equiv-lbl">часов</span></div>
+      <div class="equiv-row"><span class="equiv-num" id="equiv-minutes">0</span><span class="equiv-lbl">минут</span></div>
+      <div class="equiv-row"><span class="equiv-num" id="equiv-seconds">0</span><span class="equiv-lbl">секунд</span></div>
+    </div>
+
+    <div class="time-block glass-panel">
+      <div class="time-block-title">Наши мелочи</div>
+      <div class="fun-row"><span>Новых годов вместе</span><strong id="ny-count">0</strong></div>
+      <div class="fun-row"><span>Мы вместе от года</span><strong id="year-pct">0%</strong></div>
+      <div class="fun-row"><span>Скучали раз (всего)</span><strong id="miss-total">0</strong></div>
+    </div>
+
     <div class="time-block glass-panel" id="overlayBlock">
       <div class="time-block-title">Затемнение фона</div>
-      <input type="range" id="bgOverlaySlider" min="0" max="90" value="40" style="width:100%;" oninput="updateBgOverlay(this.value)">
+      <input type="range" id="bgOverlaySlider" min="0" max="90" value="40" style="width:100%" oninput="updateBgOverlay(this.value)">
     </div>
   </div>
   <input type="file" id="timeBgInput" accept="image/*" style="display:none" onchange="handleTimeBgUpload(event)">
 </div>
 
+<div id="roundDatesModal" class="fullscreen-modal">
+  <div class="modal-drag-handle"></div>
+  <div class="settings-header"><div class="settings-title">Круглые даты</div><button class="time-modal-close" onclick="closeRoundDates()">✕</button></div>
+  <div class="rd-body">
+    <div class="rd-target">
+      <div class="rd-target-title" id="rd-target-title">До 500 дней</div>
+      <div class="rd-target-date" id="rd-target-date">—</div>
+      <div class="progress-bar"><div class="progress-fill" id="rd-target-fill"></div></div>
+      <div class="rd-target-hint" id="rd-target-hint">—</div>
+      <button class="settings-sync-btn" onclick="downloadICS()" style="margin-top:12px">📅 Добавить в календарь</button>
+    </div>
+
+    <div class="rd-section-title">Календарь</div>
+    <div class="rd-calendar-head">
+      <button class="rd-nav" onclick="calPrevMonth()">‹</button>
+      <div id="cal-month-label">—</div>
+      <button class="rd-nav" onclick="calNextMonth()">›</button>
+    </div>
+    <div class="rd-calendar-weekdays"><div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Вс</div></div>
+    <div class="rd-calendar-grid" id="cal-grid"></div>
+
+    <div class="rd-section-title">Прогресс по дням</div>
+    <div class="rd-dots" id="dots-grid"></div>
+    <div class="rd-dots-legend">
+      <span><i class="dot past"></i> прошло</span>
+      <span><i class="dot today"></i> сегодня</span>
+      <span><i class="dot future"></i> впереди</span>
+    </div>
+
+    <div class="rd-section-title">Все цели</div>
+    <div class="rd-milestones" id="rd-milestones"></div>
+  </div>
+</div>
+
 <script src="app.js"></script>
 </body>
-  </html>
+</html>
